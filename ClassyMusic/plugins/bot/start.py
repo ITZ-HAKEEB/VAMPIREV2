@@ -21,6 +21,7 @@ from ClassyMusic.utils.database import (
 from ClassyMusic.utils.decorators.language import LanguageStart
 from ClassyMusic.utils.formatters import get_readable_time
 from ClassyMusic.utils.inline import help_pannel, private_panel, start_panel
+from ClassyMusic.utils.inline.start import private_caption
 from config import BANNED_USERS
 from strings import get_string
 
@@ -87,7 +88,7 @@ async def start_pm(client, message: Message, _):
         out = private_panel(_)
         await message.reply_photo(
             photo=config.START_IMG_URL,
-            caption=_["start_2"].format(message.from_user.mention, app.mention),
+            caption=private_caption(_, message.from_user.mention, app.mention),
             reply_markup=InlineKeyboardMarkup(out),
         )
         if await is_on_off(2):
