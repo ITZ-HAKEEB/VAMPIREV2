@@ -58,17 +58,11 @@
       "required": true
     }
   },
-  "buildpacks": [
-    {
-      "url": "heroku/python"
-    },
-    {
-      "url": "heroku/nodejs"
-    },
-    {
-      "url": "https://github.com/jonathanong/heroku-buildpack-ffmpeg-latest.git"
-    }
-  ],
   "stack": "container",
-  "repository": "https://github.com/TEAM-ISTKHAR/ClassyMusic"
+  "repository": "https://github.com/TEAM-ISTKHAR/ClassyMusic",
+  "formation": {
+    "worker": {
+      "quantity": 1
+    }
+  }
 }
