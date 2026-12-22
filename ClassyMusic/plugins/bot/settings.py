@@ -33,7 +33,7 @@ from ClassyMusic.utils.inline.settings import (
     setting_markup,
     vote_mode_markup,
 )
-from ClassyMusic.utils.inline.start import private_panel
+from ClassyMusic.utils.inline.start import private_caption, private_panel
 from config import BANNED_USERS, OWNER_ID
 
 
@@ -79,7 +79,7 @@ async def settings_back_markup(client, CallbackQuery: CallbackQuery, _):
         OWNER = OWNER_ID
         buttons = private_panel(_)
         return await CallbackQuery.edit_message_text(
-            _["start_2"].format(CallbackQuery.from_user.mention, app.mention),
+            private_caption(_, CallbackQuery.from_user.mention, app.mention),
             reply_markup=InlineKeyboardMarkup(buttons),
         )
     else:
