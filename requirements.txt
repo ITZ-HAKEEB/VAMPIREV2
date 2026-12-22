@@ -11,15 +11,14 @@ motor
 pillow
 psutil
 py-tgcalls==3.0.0
-pykeyboard
-pyrogram==2.0.106
+pyrofork==2.3.69
 python-dotenv
 pyyaml
 requests
 six
 speedtest-cli
 spotipy
-tgcrypto
+tgcrypto-pyrofork
 unidecode
 yt-dlp
 youtube-search
