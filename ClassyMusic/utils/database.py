@@ -1,6 +1,4 @@
 import random
-import asyncio
-from datetime import date
 from typing import Dict, List, Union
 
 from ClassyMusic import userbot
@@ -9,17 +7,16 @@ from ClassyMusic.core.mongo import mongodb
 authdb = mongodb.adminauth
 authuserdb = mongodb.authuser
 autoenddb = mongodb.autoend
-autoleavedb = mongodb.autoleave
 assdb = mongodb.assistants
 blacklist_chatdb = mongodb.blacklistChat
 blockeddb = mongodb.blockedusers
 chatsdb = mongodb.chats
-chatdb = mongodb.chat
 channeldb = mongodb.cplaymode
 countdb = mongodb.upcount
 gbansdb = mongodb.gban
 langdb = mongodb.language
 onoffdb = mongodb.onoffper
+autoplaydb = mongodb.autoplaymode
 playmodedb = mongodb.playmode
 playtypedb = mongodb.playtypedb
 skipdb = mongodb.skipmode
@@ -31,7 +28,6 @@ active = []
 activevideo = []
 assistantdict = {}
 autoend = {}
-autoleave = {}
 count = {}
 channelconnect = {}
 langm = {}
@@ -217,23 +213,6 @@ async def autoend_on():
 async def autoend_off():
     chat_id = 1234
     await autoenddb.delete_one({"chat_id": chat_id})
-
-async def is_autoleave() -> bool:
-    chat_id = 1234
-    user = await autoleavedb.find_one({"chat_id": chat_id})
-    if not user:
-        return False
-    return True
-
-
-async def autoleave_on():
-    chat_id = 1234
-    await autoleavedb.insert_one({"chat_id": chat_id})
-
-
-async def autoleave_off():
-    chat_id = 1234
-    await autoleavedb.delete_one({"chat_id": chat_id})
 
 
 async def get_loop(chat_id: int) -> int:
@@ -666,3 +645,44 @@ async def remove_banned_user(user_id: int):
     if not is_gbanned:
         return
     return await blockeddb.delete_one({"user_id": user_id})
+
+
+# ---------------- AUTOPLAY ----------------
+autoplay = {}
+
+
+async def load_autoplay_cache():
+    """Preload every chat with autoplay ON so the player buttons show the right state after restart."""
+    try:
+        async for doc in autoplaydb.find({}):
+            cid = doc.get("chat_id")
+            if cid is not None:
+                autoplay[int(cid)] = True
+    except Exception:
+        pass
+
+
+async def is_autoplay_on(chat_id: int) -> bool:
+    chat_id = int(chat_id)
+    mode = autoplay.get(chat_id)
+    if mode is None:
+        user = await autoplaydb.find_one({"chat_id": chat_id})
+        autoplay[chat_id] = bool(user)
+        return bool(user)
+    return bool(mode)
+
+
+async def autoplay_on(chat_id: int):
+    chat_id = int(chat_id)
+    autoplay[chat_id] = True
+    user = await autoplaydb.find_one({"chat_id": chat_id})
+    if not user:
+        return await autoplaydb.insert_one({"chat_id": chat_id})
+
+
+async def autoplay_off(chat_id: int):
+    chat_id = int(chat_id)
+    autoplay[chat_id] = False
+    user = await autoplaydb.find_one({"chat_id": chat_id})
+    if user:
+        return await autoplaydb.delete_one({"chat_id": chat_id})

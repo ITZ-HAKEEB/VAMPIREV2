@@ -2,7 +2,7 @@ from pyrogram import filters
 from pyrogram.types import Message
 
 from ClassyMusic import app
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.utils.database import is_music_playing, music_off
 from ClassyMusic.utils.decorators import AdminRightsCheck
 from ClassyMusic.utils.inline import close_markup
@@ -15,7 +15,7 @@ async def pause_admin(cli, message: Message, _, chat_id):
     if not await is_music_playing(chat_id):
         return await message.reply_text(_["admin_1"])
     await music_off(chat_id)
-    await ISTKHAR.pause_stream(chat_id)
+    await Classy.pause_stream(chat_id)
     await message.reply_text(
         _["admin_2"].format(message.from_user.mention), reply_markup=close_markup(_)
     )

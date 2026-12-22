@@ -51,7 +51,7 @@ packages(){
 			pprint "SUCCESS.\n\n" "cgreen"
 		else
 			pprint "FAIL.\n\n" "cred"
-			pprint "You need to install ffmpeg manually in order to deploy AnonXMusic, exiting...\n" "cblue"
+			pprint "You need to install ffmpeg manually in order to deploy ClassyMusic, exiting...\n" "cblue"
 			exit 1
 		fi
 	fi
@@ -117,7 +117,7 @@ echo """API_ID = $api_id
 API_HASH = $api_hash
 BOT_TOKEN = $bot_token
 MONGO_DB_URI = $mongo_db
-LOG_GROUP_ID = $logger
+LOGGER_ID = $logger
 STRING_SESSION = $string_session
 OWNER_ID = $ownid""" > .env
 clear

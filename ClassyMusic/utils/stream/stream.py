@@ -1,3 +1,4 @@
+from strings.cards import render_card
 import os
 from random import randint
 from typing import Union
@@ -6,14 +7,14 @@ from pyrogram.types import InlineKeyboardMarkup
 
 import config
 from ClassyMusic import Carbon, YouTube, app
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.misc import db
 from ClassyMusic.utils.database import add_active_video_chat, is_active_chat
 from ClassyMusic.utils.exceptions import AssistantErr
 from ClassyMusic.utils.inline import aq_markup, close_markup, stream_markup
-from ClassyMusic.utils.pastebin import ISTKHARBin
+from ClassyMusic.utils.pastebin import ClassyBin
 from ClassyMusic.utils.stream.queue import put_queue, put_queue_index
-from ClassyMusic.utils.thumbnails import gen_thumb
+from ClassyMusic.utils.thumbnails import get_thumb
 
 
 async def stream(
@@ -32,7 +33,7 @@ async def stream(
     if not result:
         return
     if forceplay:
-        await ISTKHAR.force_stop_stream(chat_id)
+        await Classy.force_stop_stream(chat_id)
     if streamtype == "playlist":
         msg = f"{_['play_19']}\n\n"
         count = 0
@@ -79,7 +80,7 @@ async def stream(
                     )
                 except:
                     raise AssistantErr(_["play_14"])
-                await ISTKHAR.join_call(
+                await Classy.join_call(
                     chat_id,
                     original_chat_id,
                     file_path,
@@ -98,12 +99,12 @@ async def stream(
                     "video" if video else "audio",
                     forceplay=forceplay,
                 )
-                img = await gen_thumb(vidid)
+                img = await get_thumb(vidid)
                 button = stream_markup(_, chat_id)
                 run = await app.send_photo(
                     original_chat_id,
                     photo=img,
-                    caption=_["stream_1"].format(
+                    caption=render_card(_, "stream_1",
                         f"https://t.me/{app.username}?start=info_{vidid}",
                         title[:23],
                         duration_min,
@@ -116,7 +117,7 @@ async def stream(
         if count == 0:
             return
         else:
-            link = await ISTKHARBin(msg)
+            link = await ClassyBin(msg)
             lines = msg.count("\n")
             if lines >= 17:
                 car = os.linesep.join(msg.split(os.linesep)[:17])
@@ -127,7 +128,7 @@ async def stream(
             return await app.send_photo(
                 original_chat_id,
                 photo=carbon,
-                caption=_["play_21"].format(position, link),
+                caption=render_card(_, "play_21", position, link),
                 reply_markup=upl,
             )
     elif streamtype == "youtube":
@@ -137,20 +138,12 @@ async def stream(
         duration_min = result["duration_min"]
         thumbnail = result["thumb"]
         status = True if video else None
-    
-        current_queue = db.get(chat_id)
-
-        
-        if current_queue is not None and len(current_queue) >= 10:
-            return await app.send_message(original_chat_id, "You can't add more than 10 songs to the queue.")
-
         try:
             file_path, direct = await YouTube.download(
                 vidid, mystic, videoid=True, video=status
             )
         except:
             raise AssistantErr(_["play_14"])
-
         if await is_active_chat(chat_id):
             await put_queue(
                 chat_id,
@@ -167,13 +160,13 @@ async def stream(
             button = aq_markup(_, chat_id)
             await app.send_message(
                 chat_id=original_chat_id,
-                text=_["queue_4"].format(position, title[:27], duration_min, user_name),
+                text=render_card(_, "queue_4", position, title[:27], duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
         else:
             if not forceplay:
                 db[chat_id] = []
-            await ISTKHAR.join_call(
+            await Classy.join_call(
                 chat_id,
                 original_chat_id,
                 file_path,
@@ -192,12 +185,12 @@ async def stream(
                 "video" if video else "audio",
                 forceplay=forceplay,
             )
-            img = await gen_thumb(vidid)
+            img = await get_thumb(vidid)
             button = stream_markup(_, chat_id)
             run = await app.send_photo(
                 original_chat_id,
                 photo=img,
-                caption=_["stream_1"].format(
+                caption=render_card(_, "stream_1",
                     f"https://t.me/{app.username}?start=info_{vidid}",
                     title[:23],
                     duration_min,
@@ -227,13 +220,13 @@ async def stream(
             button = aq_markup(_, chat_id)
             await app.send_message(
                 chat_id=original_chat_id,
-                text=_["queue_4"].format(position, title[:27], duration_min, user_name),
+                text=render_card(_, "queue_4", position, title[:27], duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
         else:
             if not forceplay:
                 db[chat_id] = []
-            await ISTKHAR.join_call(chat_id, original_chat_id, file_path, video=None)
+            await Classy.join_call(chat_id, original_chat_id, file_path, video=None)
             await put_queue(
                 chat_id,
                 original_chat_id,
@@ -250,8 +243,8 @@ async def stream(
             run = await app.send_photo(
                 original_chat_id,
                 photo=config.SOUNCLOUD_IMG_URL,
-                caption=_["stream_1"].format(
-                    config.SUPPORT_GROUP, title[:23], duration_min, user_name
+                caption=render_card(_, "stream_1",
+                    config.SUPPORT_CHAT, title[:23], duration_min, user_name
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
@@ -279,13 +272,13 @@ async def stream(
             button = aq_markup(_, chat_id)
             await app.send_message(
                 chat_id=original_chat_id,
-                text=_["queue_4"].format(position, title[:27], duration_min, user_name),
+                text=render_card(_, "queue_4", position, title[:27], duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
         else:
             if not forceplay:
                 db[chat_id] = []
-            await ISTKHAR.join_call(chat_id, original_chat_id, file_path, video=status)
+            await Classy.join_call(chat_id, original_chat_id, file_path, video=status)
             await put_queue(
                 chat_id,
                 original_chat_id,
@@ -304,7 +297,7 @@ async def stream(
             run = await app.send_photo(
                 original_chat_id,
                 photo=config.TELEGRAM_VIDEO_URL if video else config.TELEGRAM_AUDIO_URL,
-                caption=_["stream_1"].format(link, title[:23], duration_min, user_name),
+                caption=render_card(_, "stream_1", link, title[:23], duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
             db[chat_id][0]["mystic"] = run
@@ -332,7 +325,7 @@ async def stream(
             button = aq_markup(_, chat_id)
             await app.send_message(
                 chat_id=original_chat_id,
-                text=_["queue_4"].format(position, title[:27], duration_min, user_name),
+                text=render_card(_, "queue_4", position, title[:27], duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
         else:
@@ -341,7 +334,7 @@ async def stream(
             n, file_path = await YouTube.video(link)
             if n == 0:
                 raise AssistantErr(_["str_3"])
-            await ISTKHAR.join_call(
+            await Classy.join_call(
                 chat_id,
                 original_chat_id,
                 file_path,
@@ -360,12 +353,12 @@ async def stream(
                 "video" if video else "audio",
                 forceplay=forceplay,
             )
-            img = await gen_thumb(vidid)
+            img = await get_thumb(vidid)
             button = stream_markup(_, chat_id)
             run = await app.send_photo(
                 original_chat_id,
                 photo=img,
-                caption=_["stream_1"].format(
+                caption=render_card(_, "stream_1",
                     f"https://t.me/{app.username}?start=info_{vidid}",
                     title[:23],
                     duration_min,
@@ -393,13 +386,13 @@ async def stream(
             position = len(db.get(chat_id)) - 1
             button = aq_markup(_, chat_id)
             await mystic.edit_text(
-                text=_["queue_4"].format(position, title[:27], duration_min, user_name),
+                text=render_card(_, "queue_4", position, title[:27], duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
         else:
             if not forceplay:
                 db[chat_id] = []
-            await ISTKHAR.join_call(
+            await Classy.join_call(
                 chat_id,
                 original_chat_id,
                 link,
@@ -420,7 +413,7 @@ async def stream(
             run = await app.send_photo(
                 original_chat_id,
                 photo=config.STREAM_IMG_URL,
-                caption=_["stream_2"].format(user_name),
+                caption=render_card(_, "stream_2", user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
             db[chat_id][0]["mystic"] = run

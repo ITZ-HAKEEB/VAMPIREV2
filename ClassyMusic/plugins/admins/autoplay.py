@@ -1,0 +1,118 @@
+from pyrogram import filters
+from pyrogram.enums import ChatMemberStatus
+from pyrogram.errors import MessageNotModified
+from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+
+from ClassyMusic import app
+from ClassyMusic.utils.database import autoplay_off, autoplay_on, is_autoplay_on
+from ClassyMusic.utils.decorators import AdminRightsCheck
+from config import BANNED_USERS
+
+
+def get_panel(chat_id: int, enabled: bool):
+    status = "🟢 Enabled" if enabled else "🔴 Disabled"
+    caption = (
+        "<blockquote><b>♫ Autoplay</b></blockquote>\n"
+        f"<blockquote><b>Status</b> {status}\n"
+        "When the queue ends, I’ll play a similar song.</blockquote>"
+    )
+    buttons = InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("Enable", callback_data=f"AUTOPLAY_ENABLE|{chat_id}"),
+                InlineKeyboardButton("Disable", callback_data=f"AUTOPLAY_DISABLE|{chat_id}"),
+            ],
+        ]
+    )
+    return caption, buttons
+
+
+@app.on_message(filters.command(["autoplay"]) & filters.group & ~BANNED_USERS)
+@AdminRightsCheck
+async def autoplay_mode(client, message: Message, _, chat_id):
+    if len(message.command) > 1:
+        query = message.command[1].lower()
+        if query in ["enable", "on"]:
+            await autoplay_on(chat_id)
+            caption, buttons = get_panel(chat_id, True)
+            return await message.reply_text(caption + "\n\n✅ Autoplay enabled!", reply_markup=buttons)
+        if query in ["disable", "off"]:
+            await autoplay_off(chat_id)
+            caption, buttons = get_panel(chat_id, False)
+            return await message.reply_text(caption + "\n\n❌ Autoplay disabled!", reply_markup=buttons)
+
+    enabled = await is_autoplay_on(chat_id)
+    caption, buttons = get_panel(chat_id, enabled)
+    await message.reply_text(caption, reply_markup=buttons)
+
+
+async def _is_admin(query: CallbackQuery, chat_id: int) -> bool:
+    member = await app.get_chat_member(chat_id, query.from_user.id)
+    return member.status in [ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER]
+
+
+@app.on_callback_query(filters.regex("^AUTOPLAY_ENABLE") & ~BANNED_USERS)
+async def autoplay_enable(_, query: CallbackQuery):
+    chat_id = int(query.data.split("|")[1])
+    if not await _is_admin(query, chat_id):
+        return await query.answer("❌ You must be an admin to change this setting!", show_alert=True)
+    await autoplay_on(chat_id)
+    caption, buttons = get_panel(chat_id, True)
+    try:
+        await query.message.edit_text(caption, reply_markup=buttons)
+    except MessageNotModified:
+        pass
+    await query.answer("Autoplay enabled ✅")
+
+
+@app.on_callback_query(filters.regex("^AUTOPLAY_DISABLE") & ~BANNED_USERS)
+async def autoplay_disable(_, query: CallbackQuery):
+    chat_id = int(query.data.split("|")[1])
+    if not await _is_admin(query, chat_id):
+        return await query.answer("❌ You must be an admin to change this setting!", show_alert=True)
+    await autoplay_off(chat_id)
+    caption, buttons = get_panel(chat_id, False)
+    try:
+        await query.message.edit_text(caption, reply_markup=buttons)
+    except MessageNotModified:
+        pass
+    await query.answer("Autoplay disabled ❌")
+
+
+@app.on_callback_query(filters.regex("^AUTOPLAY_TOGGLE") & ~BANNED_USERS)
+async def autoplay_toggle(_, query: CallbackQuery):
+    """Button on the now-playing card: flips autoplay and refreshes the card keyboard."""
+    chat_id = int(query.data.split("|")[1])
+    if not await _is_admin(query, chat_id):
+        return await query.answer("❌ Only admins can change this.", show_alert=True)
+    if await is_autoplay_on(chat_id):
+        await autoplay_off(chat_id)
+        await query.answer("Autoplay disabled ❌")
+    else:
+        await autoplay_on(chat_id)
+        await query.answer("Autoplay enabled ✅")
+    try:
+        await query.message.edit_reply_markup(
+            reply_markup=InlineKeyboardMarkup(_rebuild_rows(query, chat_id))
+        )
+    except Exception:
+        pass
+
+
+def _rebuild_rows(query: CallbackQuery, chat_id: int):
+    """Keep the existing rows; only swap the autoplay button label."""
+    from ClassyMusic.utils.database import autoplay as _cache
+    on = bool(_cache.get(int(chat_id)))
+    rows = []
+    for row in query.message.reply_markup.inline_keyboard:
+        new_row = []
+        for btn in row:
+            if (btn.callback_data or "").startswith("AUTOPLAY_TOGGLE"):
+                new_row.append(InlineKeyboardButton(
+                    f"♫ Autoplay: {'ON ✅' if on else 'OFF ❌'}",
+                    callback_data=btn.callback_data,
+                ))
+            else:
+                new_row.append(btn)
+        rows.append(new_row)
+    return rows

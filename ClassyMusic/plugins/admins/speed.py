@@ -2,7 +2,7 @@ from pyrogram import filters
 from pyrogram.types import Message
 
 from ClassyMusic import app
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.misc import SUDOERS, db
 from ClassyMusic.utils import AdminRightsCheck
 from ClassyMusic.utils.database import is_active_chat, is_nonadmin_chat
@@ -94,7 +94,7 @@ async def del_back_playlist(client, CallbackQuery, _):
         text=_["admin_32"].format(CallbackQuery.from_user.mention),
     )
     try:
-        await ISTKHAR.speedup_stream(
+        await Classy.speedup_stream(
             chat_id,
             file_path,
             speed,

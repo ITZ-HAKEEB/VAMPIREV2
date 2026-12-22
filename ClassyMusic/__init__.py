@@ -1,4 +1,4 @@
-from ClassyMusic.core.bot import ISTKHAR
+from ClassyMusic.core.bot import Classy
 from ClassyMusic.core.dir import dirr
 from ClassyMusic.core.git import git
 from ClassyMusic.core.userbot import Userbot
@@ -11,7 +11,7 @@ git()
 dbb()
 heroku()
 
-app = ISTKHAR()
+app = Classy()
 userbot = Userbot()
 
 

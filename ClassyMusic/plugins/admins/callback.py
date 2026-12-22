@@ -1,10 +1,11 @@
+from strings.cards import render_card
 import asyncio
 
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from ClassyMusic import YouTube, app
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.misc import SUDOERS, db
 from ClassyMusic.utils.database import (
     get_active_chats,
@@ -21,7 +22,8 @@ from ClassyMusic.utils.decorators.language import languageCB
 from ClassyMusic.utils.formatters import seconds_to_min
 from ClassyMusic.utils.inline import close_markup, stream_markup, stream_markup_timer
 from ClassyMusic.utils.stream.autoclear import auto_clean
-from ClassyMusic.utils.thumbnails import gen_thumb
+from ClassyMusic.utils.thumbnails import get_thumb
+import config
 from config import (
     BANNED_USERS,
     SOUNCLOUD_IMG_URL,
@@ -33,7 +35,6 @@ from config import (
     votemode,
 )
 from strings import get_string
-import config
 
 checker = {}
 upvoters = {}
@@ -136,7 +137,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             return await CallbackQuery.answer(_["admin_1"], show_alert=True)
         await CallbackQuery.answer()
         await music_off(chat_id)
-        await ISTKHAR.pause_stream(chat_id)
+        await Classy.pause_stream(chat_id)
         await CallbackQuery.message.reply_text(
             _["admin_2"].format(mention), reply_markup=close_markup(_)
         )
@@ -145,13 +146,13 @@ async def del_back_playlist(client, CallbackQuery, _):
             return await CallbackQuery.answer(_["admin_3"], show_alert=True)
         await CallbackQuery.answer()
         await music_on(chat_id)
-        await ISTKHAR.resume_stream(chat_id)
+        await Classy.resume_stream(chat_id)
         await CallbackQuery.message.reply_text(
             _["admin_4"].format(mention), reply_markup=close_markup(_)
         )
     elif command == "Stop" or command == "End":
         await CallbackQuery.answer()
-        await ISTKHAR.stop_stream(chat_id)
+        await Classy.stop_stream(chat_id)
         await set_loop(chat_id, 0)
         await CallbackQuery.message.reply_text(
             _["admin_5"].format(mention), reply_markup=close_markup(_)
@@ -171,13 +172,13 @@ async def del_back_playlist(client, CallbackQuery, _):
                         f"➻ sᴛʀᴇᴀᴍ sᴋɪᴩᴩᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
                     )
                     await CallbackQuery.message.reply_text(
-                        text=_["admin_6"].format(
+                        text=render_card(_, "admin_6",
                             mention, CallbackQuery.message.chat.title
                         ),
                         reply_markup=close_markup(_),
                     )
                     try:
-                        return await ISTKHAR.stop_stream(chat_id)
+                        return await Classy.stop_stream(chat_id)
                     except:
                         return
             except:
@@ -186,12 +187,12 @@ async def del_back_playlist(client, CallbackQuery, _):
                         f"➻ sᴛʀᴇᴀᴍ sᴋɪᴩᴩᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
                     )
                     await CallbackQuery.message.reply_text(
-                        text=_["admin_6"].format(
+                        text=render_card(_, "admin_6",
                             mention, CallbackQuery.message.chat.title
                         ),
                         reply_markup=close_markup(_),
                     )
-                    return await ISTKHAR.stop_stream(chat_id)
+                    return await Classy.stop_stream(chat_id)
                 except:
                     return
         else:
@@ -223,14 +224,14 @@ async def del_back_playlist(client, CallbackQuery, _):
             except:
                 image = None
             try:
-                await ISTKHAR.skip_stream(chat_id, link, video=status, image=image)
+                await Classy.skip_stream(chat_id, link, video=status, image=image)
             except:
                 return await CallbackQuery.message.reply_text(_["call_6"])
             button = stream_markup(_, chat_id)
-            img = await gen_thumb(videoid)
+            img = await get_thumb(videoid)
             run = await CallbackQuery.message.reply_photo(
                 photo=img,
-                caption=_["stream_1"].format(
+                caption=render_card(_, "stream_1",
                     f"https://t.me/{app.username}?start=info_{videoid}",
                     title[:23],
                     duration,
@@ -259,14 +260,14 @@ async def del_back_playlist(client, CallbackQuery, _):
             except:
                 image = None
             try:
-                await ISTKHAR.skip_stream(chat_id, file_path, video=status, image=image)
+                await Classy.skip_stream(chat_id, file_path, video=status, image=image)
             except:
                 return await mystic.edit_text(_["call_6"])
             button = stream_markup(_, chat_id)
-            img = await gen_thumb(videoid)
+            img = await get_thumb(videoid)
             run = await CallbackQuery.message.reply_photo(
                 photo=img,
-                caption=_["stream_1"].format(
+                caption=render_card(_, "stream_1",
                     f"https://t.me/{app.username}?start=info_{videoid}",
                     title[:23],
                     duration,
@@ -280,13 +281,13 @@ async def del_back_playlist(client, CallbackQuery, _):
             await mystic.delete()
         elif "index_" in queued:
             try:
-                await ISTKHAR.skip_stream(chat_id, videoid, video=status)
+                await Classy.skip_stream(chat_id, videoid, video=status)
             except:
                 return await CallbackQuery.message.reply_text(_["call_6"])
             button = stream_markup(_, chat_id)
             run = await CallbackQuery.message.reply_photo(
                 photo=STREAM_IMG_URL,
-                caption=_["stream_2"].format(user),
+                caption=render_card(_, "stream_2", user),
                 reply_markup=InlineKeyboardMarkup(button),
             )
             db[chat_id][0]["mystic"] = run
@@ -303,7 +304,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                 except:
                     image = None
             try:
-                await ISTKHAR.skip_stream(chat_id, queued, video=status, image=image)
+                await Classy.skip_stream(chat_id, queued, video=status, image=image)
             except:
                 return await CallbackQuery.message.reply_text(_["call_6"])
             if videoid == "telegram":
@@ -312,8 +313,8 @@ async def del_back_playlist(client, CallbackQuery, _):
                     photo=TELEGRAM_AUDIO_URL
                     if str(streamtype) == "audio"
                     else TELEGRAM_VIDEO_URL,
-                    caption=_["stream_1"].format(
-                        config.SUPPORT_GROUP, title[:23], duration, user
+                    caption=render_card(_, "stream_1",
+                        config.SUPPORT_CHAT, title[:23], duration, user
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
@@ -325,8 +326,8 @@ async def del_back_playlist(client, CallbackQuery, _):
                     photo=SOUNCLOUD_IMG_URL
                     if str(streamtype) == "audio"
                     else TELEGRAM_VIDEO_URL,
-                    caption=_["stream_1"].format(
-                        config.SUPPORT_GROUP, title[:23], duration, user
+                    caption=render_card(_, "stream_1",
+                        config.SUPPORT_CHAT, title[:23], duration, user
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
@@ -334,10 +335,10 @@ async def del_back_playlist(client, CallbackQuery, _):
                 db[chat_id][0]["markup"] = "tg"
             else:
                 button = stream_markup(_, chat_id)
-                img = await gen_thumb(videoid)
+                img = await get_thumb(videoid)
                 run = await CallbackQuery.message.reply_photo(
                     photo=img,
-                    caption=_["stream_1"].format(
+                    caption=render_card(_, "stream_1",
                         f"https://t.me/{app.username}?start=info_{videoid}",
                         title[:23],
                         duration,

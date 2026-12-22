@@ -1,3 +1,4 @@
+from strings.cards import render_card
 import asyncio
 import os
 
@@ -8,7 +9,7 @@ from pyrogram.types import CallbackQuery, InputMediaPhoto, Message
 import config
 from ClassyMusic import app
 from ClassyMusic.misc import db
-from ClassyMusic.utils import ISTKHARBin, get_channeplayCB, seconds_to_min
+from ClassyMusic.utils import ClassyBin, get_channeplayCB, seconds_to_min
 from ClassyMusic.utils.database import get_cmode, is_active_chat, is_music_playing
 from ClassyMusic.utils.decorators.language import language, languageCB
 from ClassyMusic.utils.inline import queue_back_markup, queue_markup
@@ -83,7 +84,7 @@ async def get_queue(client, message: Message, _):
         else:
             IMAGE = get_image(videoid)
     send = _["queue_6"] if DUR == "Unknown" else _["queue_7"]
-    cap = _["queue_8"].format(app.mention, title, typo, user, send)
+    cap = render_card(_, "queue_8", app.mention, title, typo, user, send)
     upl = (
         queue_markup(_, DUR, "c" if cplay else "g", videoid)
         if DUR == "Unknown"
@@ -176,7 +177,7 @@ async def queued_tracks(client, CallbackQuery: CallbackQuery, _):
             return await CallbackQuery.edit_message_text(msg, reply_markup=buttons)
         if "✨" in msg:
             msg = msg.replace("✨", "")
-        link = await ISTKHARBin(msg)
+        link = await ClassyBin(msg)
         med = InputMediaPhoto(media=link, caption=_["queue_3"].format(link))
         await CallbackQuery.edit_message_media(media=med, reply_markup=buttons)
     else:
@@ -223,7 +224,7 @@ async def queue_back(client, CallbackQuery: CallbackQuery, _):
         else:
             IMAGE = get_image(videoid)
     send = _["queue_6"] if DUR == "Unknown" else _["queue_7"]
-    cap = _["queue_8"].format(app.mention, title, typo, user, send)
+    cap = render_card(_, "queue_8", app.mention, title, typo, user, send)
     upl = (
         queue_markup(_, DUR, cplay, videoid)
         if DUR == "Unknown"

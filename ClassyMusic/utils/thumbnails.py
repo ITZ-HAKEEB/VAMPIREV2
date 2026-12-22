@@ -1,97 +1,120 @@
+#
+# Copyright (C) 2021-2022 by TeamYukki@Github, < https://github.com/TeamYukki >.
+#
+# This file is part of < https://github.com/TeamYukki/YukkiMusicBot > project,
+# and is released under the "GNU v3.0 License Agreement".
+# Please see < https://github.com/TeamYukki/YukkiMusicBot/blob/master/LICENSE >
+#
+# All rights reserved.
+
 import os
 import re
-import aiohttp
-import aiofiles
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import textwrap
 
+import aiofiles
+import aiohttp
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 from youtubesearchpython.__future__ import VideosSearch
+
+import config
 from config import YOUTUBE_IMG_URL
 
-
-# 📁 cache folder ensure
-if not os.path.exists("cache"):
-    os.makedirs("cache")
+MUSIC_BOT_NAME = getattr(config, "MUSIC_BOT_NAME", "Classy Music")
+ASSETS = "ClassyMusic/assets"
 
 
-def clean_title(title):
-    title = re.sub(r"\W+", " ", title)
-    return " ".join(title.split()[:5]).title()
+def changeImageSize(maxWidth, maxHeight, image):
+    widthRatio = maxWidth / image.size[0]
+    heightRatio = maxHeight / image.size[1]
+    newWidth = int(widthRatio * image.size[0])
+    newHeight = int(heightRatio * image.size[1])
+    return image.resize((newWidth, newHeight))
 
 
-async def gen_thumb(videoid: str):
-    file_path = f"cache/{videoid}.png"
+def render_thumb(youtube, videoid, title, duration, views, channel):
+    """Yukki 'NOW PLAYING' card built from an already-loaded cover image."""
+    image1 = changeImageSize(1280, 720, youtube)
+    image2 = image1.convert("RGBA")
+    background = image2.filter(filter=ImageFilter.BoxBlur(30))
+    background = ImageEnhance.Brightness(background).enhance(0.6)
 
-    if os.path.isfile(file_path):
-        return file_path
+    # Square-crop the cover first: the 500px logo box must stay inside the image.
+    w, h = youtube.size
+    side = min(w, h)
+    square = youtube.crop(((w - side) / 2, (h - side) / 2, (w + side) / 2, (h + side) / 2))
+    logo = square.resize((500, 500))
+    logo.thumbnail((520, 520), Image.LANCZOS)
+    logo = ImageOps.expand(logo, border=15, fill="white")
+    background.paste(logo, (50, 100))
 
+    draw = ImageDraw.Draw(background)
+    font = ImageFont.truetype(f"{ASSETS}/font2.ttf", 40)
+    font2 = ImageFont.truetype(f"{ASSETS}/font2.ttf", 70)
+    arial = ImageFont.truetype(f"{ASSETS}/font2.ttf", 30)
+    name_font = ImageFont.truetype(f"{ASSETS}/font.ttf", 30)
+
+    draw.text((5, 5), f"{MUSIC_BOT_NAME}", fill="white", font=name_font)
+    draw.text(
+        (600, 150),
+        "NOW PLAYING",
+        fill="white",
+        stroke_width=2,
+        stroke_fill="white",
+        font=font2,
+    )
+    for j, line in enumerate(textwrap.wrap(title, width=32)[:2]):
+        draw.text(
+            (600, 280 + 60 * j),
+            line,
+            fill="white",
+            stroke_width=1,
+            stroke_fill="white",
+            font=font,
+        )
+    draw.text((600, 450), f"Views : {views[:23]}", (255, 255, 255), font=arial)
+    draw.text((600, 500), f"Duration : {duration[:23]} Mins", (255, 255, 255), font=arial)
+    draw.text((600, 550), f"Channel : {channel}", (255, 255, 255), font=arial)
+
+    out = f"cache/{videoid}.png"
+    background.save(out)
+    return out
+
+
+async def gen_thumb(videoid):
+    if os.path.isfile(f"cache/{videoid}.png"):
+        return f"cache/{videoid}.png"
+
+    url = f"https://www.youtube.com/watch?v={videoid}"
     try:
-        url = f"https://www.youtube.com/watch?v={videoid}"
         results = VideosSearch(url, limit=1)
-        data = (await results.next())["result"][0]
+        title, duration, views, channel, thumbnail = (
+            "Unsupported Title", "Unknown Mins", "Unknown Views", "Unknown Channel", None,
+        )
+        for result in (await results.next())["result"]:
+            title = re.sub(r"\W+", " ", result.get("title") or "Unsupported Title").title()
+            duration = result.get("duration") or "Unknown Mins"
+            thumbnail = result["thumbnails"][0]["url"].split("?")[0]
+            views = (result.get("viewCount") or {}).get("short") or "Unknown Views"
+            channel = (result.get("channel") or {}).get("name") or "Unknown Channel"
 
-        title = clean_title(data.get("title", "Unknown Title"))
-        duration = data.get("duration", "0:00")
-        channel = data.get("channel", {}).get("name", "Unknown Channel")
-        thumbnail = data["thumbnails"][0]["url"].split("?")[0]
-
-        # 📥 Download thumbnail
-        raw_path = f"cache/{videoid}_raw.png"
+        thumb_path = f"cache/thumb{videoid}.png"
         async with aiohttp.ClientSession() as session:
             async with session.get(thumbnail) as resp:
                 if resp.status == 200:
-                    async with aiofiles.open(raw_path, "wb") as f:
-                        await f.write(await resp.read())
+                    f = await aiofiles.open(thumb_path, mode="wb")
+                    await f.write(await resp.read())
+                    await f.close()
 
-        base = Image.open(raw_path).convert("RGB")
-
-        # 🔥 Background (blur)
-        bg = base.resize((1280, 720)).filter(ImageFilter.GaussianBlur(25))
-
-        # 🌑 Dark overlay
-        overlay = Image.new('RGBA', bg.size, (0, 0, 0, 120))
-        bg = Image.alpha_composite(bg.convert('RGBA'), overlay)
-
-        # 🎵 Center cover (rounded)
-        cover = base.resize((350, 350))
-        mask = Image.new("L", cover.size, 0)
-        draw_mask = ImageDraw.Draw(mask)
-        draw_mask.rounded_rectangle((0, 0, 350, 350), radius=40, fill=255)
-
-        bg.paste(cover, (120, 185), mask)
-
-        draw = ImageDraw.Draw(bg)
-
-        # 🔤 Fonts
+        youtube = Image.open(thumb_path)
+        out = render_thumb(youtube, videoid, title, duration, views, channel)
         try:
-            title_font = ImageFont.truetype("ClassyMusic/ISTKHAR/f.ttf", 45)
-            small_font = ImageFont.truetype("ClassyMusic/ISTKHAR/f.ttf", 28)
-        except:
-            title_font = ImageFont.load_default()
-            small_font = ImageFont.load_default()
+            os.remove(thumb_path)
+        except OSError:
+            pass
+        return out
+    except Exception:
+        return YOUTUBE_IMG_URL
 
-        # 📝 Text UI
-        draw.text((520, 220), title, font=title_font, fill=(255, 255, 255))
-        draw.text((520, 290), f"{channel}", font=small_font, fill=(200, 200, 200))
-        draw.text((520, 330), f"Duration: {duration}", font=small_font, fill=(180, 180, 180))
 
-        # 🎚 Progress bar
-        bar_x = 520
-        bar_y = 400
-        bar_width = 500
-
-        draw.rectangle((bar_x, bar_y, bar_x + bar_width, bar_y + 6), fill=(120, 120, 120))
-        draw.rectangle((bar_x, bar_y, bar_x + int(bar_width * 0.35), bar_y + 6), fill=(255, 255, 255))
-
-        # 🎮 Player buttons
-        draw.text((720, 450), "⏮   ⏸   ⏭", font=title_font, fill=(255, 255, 255))
-
-        # 💾 Save
-        bg.convert("RGB").save(file_path)
-
-        # 🧹 cleanup
-        os.remove(raw_path)
-
-        return file_path
-
-    except Exception as e:
-        print("Thumbnail Error:", e
+async def get_thumb(videoid):
+    return await gen_thumb(videoid)

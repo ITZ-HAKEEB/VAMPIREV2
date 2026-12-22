@@ -52,7 +52,6 @@ async def play_live_stream(client, CallbackQuery, _):
                 forceplay=ffplay,
             )
         except Exception as e:
-            print(f"Error: {e}")
             ex_type = type(e).__name__
             err = e if ex_type == "AssistantErr" else _["general_2"].format(ex_type)
             return await mystic.edit_text(err)

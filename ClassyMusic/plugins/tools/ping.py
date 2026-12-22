@@ -4,7 +4,7 @@ from pyrogram import filters
 from pyrogram.types import Message
 
 from ClassyMusic import app
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.utils import bot_sys_stats
 from ClassyMusic.utils.decorators.language import language
 from ClassyMusic.utils.inline import supp_markup
@@ -19,7 +19,7 @@ async def ping_com(client, message: Message, _):
         photo=PING_IMG_URL,
         caption=_["ping_1"].format(app.mention),
     )
-    pytgping = await ISTKHAR.ping()
+    pytgping = await Classy.ping()
     UP, CPU, RAM, DISK = await bot_sys_stats()
     resp = (datetime.now() - start).microseconds / 1000
     await response.edit_text(

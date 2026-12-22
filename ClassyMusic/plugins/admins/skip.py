@@ -1,15 +1,16 @@
+from strings.cards import render_card
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardMarkup, Message
 
 import config
 from ClassyMusic import YouTube, app
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.misc import db
 from ClassyMusic.utils.database import get_loop
 from ClassyMusic.utils.decorators import AdminRightsCheck
 from ClassyMusic.utils.inline import close_markup, stream_markup
 from ClassyMusic.utils.stream.autoclear import auto_clean
-from ClassyMusic.utils.thumbnails import gen_thumb
+from ClassyMusic.utils.thumbnails import get_thumb
 from config import BANNED_USERS
 
 
@@ -42,13 +43,13 @@ async def skip(cli, message: Message, _, chat_id):
                             if not check:
                                 try:
                                     await message.reply_text(
-                                        text=_["admin_6"].format(
+                                        text=render_card(_, "admin_6",
                                             message.from_user.mention,
                                             message.chat.title,
                                         ),
                                         reply_markup=close_markup(_),
                                     )
-                                    await ISTKHAR.stop_stream(chat_id)
+                                    await Classy.stop_stream(chat_id)
                                 except:
                                     return
                                 break
@@ -69,24 +70,24 @@ async def skip(cli, message: Message, _, chat_id):
                 await auto_clean(popped)
             if not check:
                 await message.reply_text(
-                    text=_["admin_6"].format(
+                    text=render_card(_, "admin_6",
                         message.from_user.mention, message.chat.title
                     ),
                     reply_markup=close_markup(_),
                 )
                 try:
-                    return await ISTKHAR.stop_stream(chat_id)
+                    return await Classy.stop_stream(chat_id)
                 except:
                     return
         except:
             try:
                 await message.reply_text(
-                    text=_["admin_6"].format(
+                    text=render_card(_, "admin_6",
                         message.from_user.mention, message.chat.title
                     ),
                     reply_markup=close_markup(_),
                 )
-                return await ISTKHAR.stop_stream(chat_id)
+                return await Classy.stop_stream(chat_id)
             except:
                 return
     queued = check[0]["file"]
@@ -111,14 +112,14 @@ async def skip(cli, message: Message, _, chat_id):
         except:
             image = None
         try:
-            await ISTKHAR.skip_stream(chat_id, link, video=status, image=image)
+            await Classy.skip_stream(chat_id, link, video=status, image=image)
         except:
             return await message.reply_text(_["call_6"])
         button = stream_markup(_, chat_id)
-        img = await gen_thumb(videoid)
+        img = await get_thumb(videoid)
         run = await message.reply_photo(
             photo=img,
-            caption=_["stream_1"].format(
+            caption=render_card(_, "stream_1",
                 f"https://t.me/{app.username}?start=info_{videoid}",
                 title[:23],
                 check[0]["dur"],
@@ -144,14 +145,14 @@ async def skip(cli, message: Message, _, chat_id):
         except:
             image = None
         try:
-            await ISTKHAR.skip_stream(chat_id, file_path, video=status, image=image)
+            await Classy.skip_stream(chat_id, file_path, video=status, image=image)
         except:
             return await mystic.edit_text(_["call_6"])
         button = stream_markup(_, chat_id)
-        img = await gen_thumb(videoid)
+        img = await get_thumb(videoid)
         run = await message.reply_photo(
             photo=img,
-            caption=_["stream_1"].format(
+            caption=render_card(_, "stream_1",
                 f"https://t.me/{app.username}?start=info_{videoid}",
                 title[:23],
                 check[0]["dur"],
@@ -164,13 +165,13 @@ async def skip(cli, message: Message, _, chat_id):
         await mystic.delete()
     elif "index_" in queued:
         try:
-            await ISTKHAR.skip_stream(chat_id, videoid, video=status)
+            await Classy.skip_stream(chat_id, videoid, video=status)
         except:
             return await message.reply_text(_["call_6"])
         button = stream_markup(_, chat_id)
         run = await message.reply_photo(
             photo=config.STREAM_IMG_URL,
-            caption=_["stream_2"].format(user),
+            caption=render_card(_, "stream_2", user),
             reply_markup=InlineKeyboardMarkup(button),
         )
         db[chat_id][0]["mystic"] = run
@@ -186,7 +187,7 @@ async def skip(cli, message: Message, _, chat_id):
             except:
                 image = None
         try:
-            await ISTKHAR.skip_stream(chat_id, queued, video=status, image=image)
+            await Classy.skip_stream(chat_id, queued, video=status, image=image)
         except:
             return await message.reply_text(_["call_6"])
         if videoid == "telegram":
@@ -195,8 +196,8 @@ async def skip(cli, message: Message, _, chat_id):
                 photo=config.TELEGRAM_AUDIO_URL
                 if str(streamtype) == "audio"
                 else config.TELEGRAM_VIDEO_URL,
-                caption=_["stream_1"].format(
-                    config.SUPPORT_GROUP, title[:23], check[0]["dur"], user
+                caption=render_card(_, "stream_1",
+                    config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
@@ -208,8 +209,8 @@ async def skip(cli, message: Message, _, chat_id):
                 photo=config.SOUNCLOUD_IMG_URL
                 if str(streamtype) == "audio"
                 else config.TELEGRAM_VIDEO_URL,
-                caption=_["stream_1"].format(
-                    config.SUPPORT_GROUP, title[:23], check[0]["dur"], user
+                caption=render_card(_, "stream_1",
+                    config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
@@ -217,10 +218,10 @@ async def skip(cli, message: Message, _, chat_id):
             db[chat_id][0]["markup"] = "tg"
         else:
             button = stream_markup(_, chat_id)
-            img = await gen_thumb(videoid)
+            img = await get_thumb(videoid)
             run = await message.reply_photo(
                 photo=img,
-                caption=_["stream_1"].format(
+                caption=render_card(_, "stream_1",
                     f"https://t.me/{app.username}?start=info_{videoid}",
                     title[:23],
                     check[0]["dur"],

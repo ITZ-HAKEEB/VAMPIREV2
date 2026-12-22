@@ -6,7 +6,7 @@ from pyrogram.enums import ChatMembersFilter
 from pyrogram.types import CallbackQuery, Message
 
 from ClassyMusic import app
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.misc import db
 from ClassyMusic.utils.database import get_assistant, get_authuser_names, get_cmode
 from ClassyMusic.utils.decorators import ActualAdminCB, AdminActual, language
@@ -53,7 +53,7 @@ async def restartbot(client, message: Message, _):
     await asyncio.sleep(1)
     try:
         db[message.chat.id] = []
-        await ISTKHAR.stop_stream_force(message.chat.id)
+        await Classy.stop_stream_force(message.chat.id)
     except:
         pass
     userbot = await get_assistant(message.chat.id)
@@ -80,23 +80,24 @@ async def restartbot(client, message: Message, _):
             pass
         try:
             db[chat_id] = []
-            await ISTKHAR.stop_stream_force(chat_id)
+            await Classy.stop_stream_force(chat_id)
         except:
             pass
     return await mystic.edit_text(_["reload_5"].format(app.mention))
 
 
 @app.on_callback_query(filters.regex("close") & ~BANNED_USERS)
-async def close_menu(_, CallbackQuery):
+async def close_menu(_, query: CallbackQuery):
     try:
-        await CallbackQuery.answer()
-        await CallbackQuery.message.delete()
-        await CallbackQuery.message.reply_text(
-            f"Cʟᴏsᴇᴅ ʙʏ : {CallbackQuery.from_user.mention}"
+        await query.answer()
+        await query.message.delete()
+        umm = await query.message.reply_text(
+            f"Cʟᴏsᴇᴅ ʙʏ : {query.from_user.mention}"
         )
+        await asyncio.sleep(2)
+        await umm.delete()
     except:
         pass
-
 
 @app.on_callback_query(filters.regex("stop_downloading") & ~BANNED_USERS)
 @ActualAdminCB

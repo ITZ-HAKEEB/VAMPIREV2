@@ -6,10 +6,10 @@ from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
 from ClassyMusic import LOGGER, app, userbot
-from ClassyMusic.core.call import ISTKHAR
+from ClassyMusic.core.call import Classy
 from ClassyMusic.misc import sudo
 from ClassyMusic.plugins import ALL_MODULES
-from ClassyMusic.utils.database import get_banned_users, get_gbanned
+from ClassyMusic.utils.database import get_banned_users, get_gbanned, load_autoplay_cache
 from config import BANNED_USERS
 
 
@@ -24,6 +24,7 @@ async def init():
         LOGGER(__name__).error("Assistant client variables not defined, exiting...")
         exit()
     await sudo()
+    await load_autoplay_cache()   # autoplay buttons must show the right state after restart
     try:
         users = await get_gbanned()
         for user_id in users:
@@ -38,24 +39,24 @@ async def init():
         importlib.import_module("ClassyMusic.plugins" + all_module)
     LOGGER("ClassyMusic.plugins").info("Successfully Imported Modules...")
     await userbot.start()
-    await ISTKHAR.start()
+    await Classy.start()
     try:
-        await ISTKHAR.stream_call("https://te.legra.ph/file/29f784eb49d230ab62e9e.mp4")
+        await Classy.stream_call("https://te.legra.ph/file/29f784eb49d230ab62e9e.mp4")
     except NoActiveGroupCall:
         LOGGER("ClassyMusic").error(
-            "Please turn on the videochat of your log group\channel.\n\nStopping Bot..."
+            "Please turn on the videochat of your log group/channel.\n\nStopping Bot..."
         )
         exit()
     except:
         pass
-    await ISTKHAR.decorators()
+    await Classy.decorators()
     LOGGER("ClassyMusic").info(
-        "BsdK Resso Music Start Hoga Be Ab"
+        "Classy Music started successfully."
     )
     await idle()
     await app.stop()
     await userbot.stop()
-    LOGGER("ClassyMusic").info("Stopping ISTKHAR Music Bot...")
+    LOGGER("ClassyMusic").info("Stopping Classy Music Bot...")
 
 
 if __name__ == "__main__":

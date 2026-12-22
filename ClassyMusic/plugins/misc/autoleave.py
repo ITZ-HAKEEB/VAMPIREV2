@@ -1,87 +1,74 @@
 import asyncio
 from datetime import datetime
+
 from pyrogram.enums import ChatType
-from pytgcalls.exceptions import GroupCallNotFound
+
 import config
 from ClassyMusic import app
-from ClassyMusic.misc import db
-from ClassyMusic.core.call import ISTKHAR, autoend, counter
-from ClassyMusic.utils.database import get_client, set_loop, is_active_chat, is_autoend, is_autoleave
-import logging
+from ClassyMusic.core.call import Classy, autoend
+from ClassyMusic.utils.database import get_client, is_active_chat, is_autoend
+
 
 async def auto_leave():
-    while not await asyncio.sleep(86400):
-        from ClassyMusic.core.userbot import assistants
-        ender = await is_autoleave()
-        if not ender:
-            continue
-        for num in assistants:
-            client = await get_client(num)
-            left = 0
-            try:
-                async for i in client.get_dialogs():
-                    if i.chat.type in [
-                        ChatType.SUPERGROUP,
-                        ChatType.GROUP,
-                        ChatType.CHANNEL,
-                    ]:
-                        if (
-                            i.chat.id != config.LOG_GROUP_ID
-                            and i.chat.id != -1002016928980 and i.chat.id != -1002200386150 and i.chat.id != -1001397779415
-                        ):
-                            if left == 20:
-                                continue
-                            if not await is_active_chat(i.chat.id):
-                                try:
-                                    await client.leave_chat(i.chat.id)
-                                    left += 1
-                                except Exception as e:
-                                    logging.error(f"Error leaving chat {i.chat.id}: {e}")
+    if config.AUTO_LEAVING_ASSISTANT:
+        while not await asyncio.sleep(900):
+            from ClassyMusic.core.userbot import assistants
+
+            for num in assistants:
+                client = await get_client(num)
+                left = 0
+                try:
+                    async for i in client.get_dialogs():
+                        if i.chat.type in [
+                            ChatType.SUPERGROUP,
+                            ChatType.GROUP,
+                            ChatType.CHANNEL,
+                        ]:
+                            if (
+                                i.chat.id != config.LOGGER_ID
+                                and i.chat.id != -1001686672798
+                                and i.chat.id != -1001549206010
+                            ):
+                                if left == 20:
                                     continue
-            except Exception as e:
-                logging.error(f"Error processing dialogs: {e}")
+                                if not await is_active_chat(i.chat.id):
+                                    try:
+                                        await client.leave_chat(i.chat.id)
+                                        left += 1
+                                    except:
+                                        continue
+                except:
+                    pass
+
 
 asyncio.create_task(auto_leave())
-                    
+
+
 async def auto_end():
-    global autoend, counter
-    while True:
-        await asyncio.sleep(900)
-        try:
-            ender = await is_autoend()
-            if not ender:
+    while not await asyncio.sleep(5):
+        ender = await is_autoend()
+        if not ender:
+            continue
+        for chat_id in autoend:
+            timer = autoend.get(chat_id)
+            if not timer:
                 continue
-            chatss = autoend
-            keys_to_remove = []
-            nocall = False
-            for chat_id in chatss:
+            if datetime.now() > timer:
+                if not await is_active_chat(chat_id):
+                    autoend[chat_id] = {}
+                    continue
+                autoend[chat_id] = {}
                 try:
-                    users = len(await ISTKHAR.call_listeners(chat_id))
-                except GroupCallNotFound:
-                    users = 1
-                    nocall = True
-                except Exception:
-                    users = 100
-                timer = autoend.get(chat_id)
-                if users == 1:
-                    res = await set_loop(chat_id, 0)
-                    keys_to_remove.append(chat_id)
-                    try:
-                        await db[chat_id][0]["mystic"].delete()
-                    except Exception:
-                        pass
-                    try:
-                        await ISTKHAR.stop_stream(chat_id)
-                    except Exception:
-                        pass
-                    try:
-                        if not nocall:
-                            await app.send_message(chat_id, "» ʙᴏᴛ ᴀᴜᴛᴏᴍᴀᴛɪᴄᴀʟʟʏ ʟᴇғᴛ ᴠɪᴅᴇᴏᴄʜᴀᴛ ʙᴇᴄᴀᴜsᴇ ɴᴏ ᴏɴᴇ ᴡᴀs ʟɪsᴛᴇɴɪɴɢ ᴏɴ ᴠɪᴅᴇᴏᴄʜᴀᴛ.")
-                    except Exception:
-                        pass
-            for chat_id in keys_to_remove:
-                del autoend[chat_id]
-        except Exception as e:
-            logging.info(e)
+                    await Classy.stop_stream(chat_id)
+                except:
+                    continue
+                try:
+                    await app.send_message(
+                        chat_id,
+                        "<blockquote><b>▣ Stream Ended</b></blockquote>\n<blockquote>I left the voice chat because no one was listening.</blockquote>",
+                    )
+                except:
+                    continue
+
 
 asyncio.create_task(auto_end())

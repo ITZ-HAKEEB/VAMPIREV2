@@ -1,18 +1,7 @@
 from pyrogram import Client, filters
 from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
+from config import LOGGER_ID
 from ClassyMusic import app
-from ClassyMusic.utils.database import (
-    add_served_chat,
-    add_served_user,
-    blacklisted_chats,
-    get_lang,
-    is_banned_user,
-    is_on_off,
-    is_served_chat,
-)
-from pyrogram.enums import MessageEntityType
-from pyrogram.types import Message, User, InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery
-from config import LOG_GROUP_ID as LOG_GROUP_ID
 
 
 async def new_message(chat_id: int, message: str, reply_markup=None):
@@ -25,8 +14,7 @@ async def on_new_chat_members(client: Client, message: Message):
         title = message.chat.title
         username = f"@{message.chat.username}"
         chat_id = message.chat.id
-        chat_members = await client.get_chat_members_count(chat_id)
-        am = f"✫ <b><u>ɴᴇᴡ ɢʀᴏᴜᴘ</u></b> :\n\nᴄʜᴀᴛ ɪᴅ : {chat_id}\nᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ : {username}\nᴄʜᴀᴛ ᴛɪᴛʟᴇ : {title}\nᴛᴏᴛᴀʟ ᴄʜᴀᴛ ᴍᴇᴍʙᴇʀꜱ : {chat_members}\n\nᴀᴅᴅᴇᴅ ʙʏ : {added_by}"
+        AMBOT = f"✫ <b><u>ɴᴇᴡ ɢʀᴏᴜᴘ</u></b> :\n\nᴄʜᴀᴛ ɪᴅ : {chat_id}\nᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ : {username}\nᴄʜᴀᴛ ᴛɪᴛʟᴇ : {title}\n\nᴀᴅᴅᴇᴅ ʙʏ : {added_by}"
         reply_markup = InlineKeyboardMarkup([
     [
         InlineKeyboardButton(
@@ -35,9 +23,8 @@ async def on_new_chat_members(client: Client, message: Message):
         )
     ]
 ])
-
-        await add_served_chat(chat_id)
-        await new_message(LOG_GROUP_ID, am, reply_markup)
+        
+        await new_message(LOGGER_ID, AMBOT, reply_markup)
 
 @app.on_message(filters.left_chat_member)
 async def on_left_chat_member(client: Client, message: Message):
@@ -46,7 +33,7 @@ async def on_left_chat_member(client: Client, message: Message):
         title = message.chat.title
         username = f"@{message.chat.username}"
         chat_id = message.chat.id
-        ambye = f"✫ <b><u>ʟᴇғᴛ ɢʀᴏᴜᴘ</u></b> :\n\nᴄʜᴀᴛ ɪᴅ : {chat_id}\nᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ : {username}\nᴄʜᴀᴛ ᴛɪᴛʟᴇ : {title}\n\nʀᴇᴍᴏᴠᴇᴅ ʙʏ : {remove_by}"
+        AMBOTbye = f"✫ <b><u>ʟᴇғᴛ ɢʀᴏᴜᴘ</u></b> :\n\nᴄʜᴀᴛ ɪᴅ : {chat_id}\nᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ : {username}\nᴄʜᴀᴛ ᴛɪᴛʟᴇ : {title}\n\nʀᴇᴍᴏᴠᴇᴅ ʙʏ : {remove_by}"
         reply_markup = InlineKeyboardMarkup([
     [
         InlineKeyboardButton(
@@ -55,4 +42,6 @@ async def on_left_chat_member(client: Client, message: Message):
         )
     ]
 ])
-        await new_message(LOG_GROUP_ID, ambye, reply_markup)
+
+        
+        await new_message(LOGGER_ID, AMBOTbye, reply_markup)
