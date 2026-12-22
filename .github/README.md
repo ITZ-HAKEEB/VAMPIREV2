@@ -1,64 +1,53 @@
-<h1 align="center"><a href="https://t.me/Classy_MusicBot">✦ 𝐂𝐥𝐚𝐬𝐬𝐲 𝐗 𝐌𝐮𝐬𝐢𝐜 ✦</a></h1>
-<p align="center"><b>One voice chat. Everyone’s playlist.</b><br>Audio · Video · Live streams · Autoplay</p>
+━━━━━━━━━━━━━━━━━━━━
+
+<h2 align="center">
+    ──「⛦🦋 𝗖𝗟𝗔𝗦𝗦𝗬 ✘ 𝗠𝗨𝗦𝗜𝗖 🦋⛦」──
+</h2>
 
 <p align="center">
-  <a href="https://t.me/Classy_MusicBot"><img src="https://raw.githubusercontent.com/TEAM-ISTKHAR/ClassyMusic/main/.github/classy-x-music.webp" width="300" alt="Classy X Music"></a>
+  <img src="https://raw.githubusercontent.com/TEAM-ISTKHAR/ClassyMusic/main/.github/classy-x-music.webp" width="320" alt="Classy X Music">
 </p>
 
 <p align="center">
-  <a href="https://t.me/Classy_MusicBot"><img alt="Open Bot" src="https://img.shields.io/badge/Open%20Bot-2089C5?style=for-the-badge&logo=telegram&logoColor=white"></a>
-  <a href="https://t.me/Classy_MusicBot?startgroup=true"><img alt="Add to Group" src="https://img.shields.io/badge/Add%20to%20Group-8654AD?style=for-the-badge&logo=telegram&logoColor=white"></a>
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/fork"><img alt="Fork" src="https://img.shields.io/badge/Fork%20Repo-433956?style=for-the-badge&logo=github&logoColor=white"></a>
+  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/stargazers"><img src="https://img.shields.io/github/stars/TEAM-ISTKHAR/ClassyMusic?color=black&logo=github&logoColor=white&style=for-the-badge" alt="Stars" /></a>
+  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/network/members"><img src="https://img.shields.io/github/forks/TEAM-ISTKHAR/ClassyMusic?color=black&logo=github&logoColor=white&style=for-the-badge" alt="Forks" /></a>
+  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blueviolet?style=for-the-badge" alt="License" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Written%20in-Python-orange?style=for-the-badge&logo=python" alt="Python" /></a>
+  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/commits/main"><img src="https://img.shields.io/github/last-commit/TEAM-ISTKHAR/ClassyMusic?color=blue&logo=github&logoColor=white&style=for-the-badge" alt="Last Commit" /></a>
 </p>
 
+━━━━━━━━━━━━━━━━━━━━
+
 <p align="center">
-  <a href="https://t.me/betabot_hub"><img alt="Updates" src="https://img.shields.io/badge/Updates-8654AD?style=for-the-badge&logo=telegram&logoColor=white"></a>
-  <a href="https://t.me/betabot_support"><img alt="Support" src="https://img.shields.io/badge/Support-2089C5?style=for-the-badge&logo=telegram&logoColor=white"></a>
-  <a href="https://t.me/NotyAlexx"><img alt="Owner" src="https://img.shields.io/badge/Owner-A74878?style=for-the-badge&logo=telegram&logoColor=white"></a>
+  <img src="https://readme-typing-svg.herokuapp.com?color=FF0000&width=420&center=true&lines=♦+𝙳𝙴𝙿𝙻𝙾𝚈+𝙾𝙽+𝙷𝙴𝚁𝙾𝙺𝚄+♦;📡+𝚅𝙿𝚂+%26+𝚁𝙰𝙸𝙻𝚆𝙰𝚈+𝙳𝙴𝙿𝙻𝙾𝚈+📍+𝙿𝚁𝙴𝚂𝙴𝙽𝚃;❤️+𝙿𝙾𝚆𝙴𝚁𝙴𝙳+𝙱𝚈+𝗧𝗘𝗔𝗠+𝗜𝗦𝗧𝗞𝗛𝗔𝗥+🔥" alt="Typing SVG">
 </p>
 
-<p align="center">
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/TEAM-ISTKHAR/ClassyMusic?style=flat-square&label=Stars&labelColor=302a43&color=ffc978"></a>
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/forks"><img alt="Forks" src="https://img.shields.io/github/forks/TEAM-ISTKHAR/ClassyMusic?style=flat-square&label=Forks&labelColor=302a43&color=efacc8"></a>
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/commits/main"><img alt="Last Commit" src="https://img.shields.io/github/last-commit/TEAM-ISTKHAR/ClassyMusic?style=flat-square&label=Updated&labelColor=302a43&color=b9adff"></a>
-</p>
-
-## Commands
-
-| Command | Description |
-| --- | --- |
-| `/play` | Play audio or add to queue |
-| `/vplay` | Play video in voice chat |
-| `/queue` · `/skip` | View queue or skip track |
-| `/pause` · `/resume` · `/stop` | Control playback |
-| `/autoplay` | Toggle similar songs when queue ends |
-| `/help` | Show all commands |
-
-## Deploy to Heroku
+<h3 align="center">
+    ─「 ᴅᴇᴘʟᴏʏ ᴏɴ ʜᴇʀᴏᴋᴜ 」─
+</h3>
 
 <p align="center">
-  <a href="https://heroku.com/deploy?template=https://github.com/TEAM-ISTKHAR/ClassyMusic">
-    <img src="https://www.herokucdn.com/deploy/button.svg" alt="Deploy to Heroku" height="45">
+  <a href="https://dashboard.heroku.com/new?template=https://github.com/TEAM-ISTKHAR/ClassyMusic">
+    <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-black?style=for-the-badge&logo=heroku" width="220" height="38" alt="Deploy On Heroku" />
   </a>
 </p>
 
-## Required Variables
+<p align="center">
+  <b>𝙏𝙀𝙎𝙏 𝘽𝙊𝙏 ➣ <a href="https://t.me/Classy_MusicBot">˹𝐂𝐥𝐚𝐬𝐬𝐲 ꭙ 𝐌𝐮𝐬𝐢𝐜™˼</a></b>
+</p>
 
-| Variable | Value |
-| --- | --- |
-| `API_ID` · `API_HASH` | From [my.telegram.org](https://my.telegram.org) |
-| `BOT_TOKEN` | From [BotFather](https://t.me/BotFather) |
-| `STRING_SESSION` | Pyrogram v2 session string |
-| `MONGO_DB_URI` | MongoDB connection string |
-| `LOGGER_ID` | Private log group ID (with `-`) |
-| `OWNER_ID` | Your Telegram user ID |
+<p align="center">
+  <img src="https://readme-typing-svg.herokuapp.com?color=FF0000&width=420&center=true&lines=⚠️+𝗙𝗢𝗥𝗞+𝗧𝗛𝗜𝗦+𝗥𝗘𝗣𝗢+𝗙𝗜𝗥𝗦𝗧+⚠️" alt="Fork Warning">
+</p>
 
-## VPS Quick Deploy
+<h3 align="center">
+    ─「 ᴅᴇᴘʟᴏʏ ᴏɴ ʟᴏᴄᴀʟ ʜᴏsᴛ / ᴠᴘs 」─
+</h3>
 
-```bash
-sudo apt update && sudo apt install -y git python3 python3-venv python3-pip ffmpeg tmux
-git clone [https://github.com/TEAM-ISTKHAR/ClassyMusic.git](https://github.com/TEAM-ISTKHAR/ClassyMusic.git) && cd ClassyMusic
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp sample.env .env && nano .env
-tmux new-session -d -s classy 'source .venv/bin/activate && bash start'
+- Get your [Necessary Variables](https://github.com/TEAM-ISTKHAR/ClassyMusic/blob/main/sample.env)
+
+### 🔧 Quick Setup
+
+1. **Upgrade & Update:**
+   ```bash
+   sudo apt-get update && sudo apt-get upgrade -y
