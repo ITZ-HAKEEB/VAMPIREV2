@@ -1,3 +1,4 @@
+from ClassyMusic.utils.decorators.play import can_choose_track
 from pyrogram import filters
 
 from ClassyMusic import YouTube, app
@@ -13,7 +14,7 @@ async def play_live_stream(client, CallbackQuery, _):
     callback_data = CallbackQuery.data.strip()
     callback_request = callback_data.split(None, 1)[1]
     vidid, user_id, mode, cplay, fplay = callback_request.split("|")
-    if CallbackQuery.from_user.id != int(user_id):
+    if not await can_choose_track(CallbackQuery, user_id):
         try:
             return await CallbackQuery.answer(_["playcb_1"], show_alert=True)
         except:
@@ -23,7 +24,7 @@ async def play_live_stream(client, CallbackQuery, _):
     except:
         return
     video = True if mode == "v" else None
-    user_name = CallbackQuery.from_user.first_name
+    user_name = "Anonymous Admin" if user_id == "0" else CallbackQuery.from_user.first_name
     await CallbackQuery.message.delete()
     try:
         await CallbackQuery.answer()

@@ -1,47 +1,38 @@
-from pyrogram import Client, filters
-from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
-from config import LOGGER_ID
+from html import escape
+
+from pyrogram import filters
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
 from ClassyMusic import app
+from ClassyMusic.core.log_group import send_log
 
 
-async def new_message(chat_id: int, message: str, reply_markup=None):
-    await app.send_message(chat_id=chat_id, text=message, reply_markup=reply_markup)
+async def log_membership(message, action, label):
+    user = message.from_user if not message.sender_chat else None
+    actor = user.mention if user else "Anonymous Admin"
+    keyboard = None
+    if user:
+        keyboard = InlineKeyboardMarkup([
+            [InlineKeyboardButton(user.first_name, user_id=user.id)]
+        ])
+    chat = message.chat
+    handle = f"@{chat.username}" if chat.username else "Private"
+    await send_log(
+        app,
+        f"<blockquote><b>{action}</b></blockquote>\n"
+        f"<blockquote>{escape(chat.title or '')} · {handle}\n"
+        f"<code>{chat.id}</code>\n{label} · {actor}</blockquote>",
+        reply_markup=keyboard,
+    )
 
-@app.on_message(filters.new_chat_members)
-async def on_new_chat_members(client: Client, message: Message):
-    if (await client.get_me()).id in [user.id for user in message.new_chat_members]:
-        added_by = message.from_user.mention if message.from_user else "ᴜɴᴋɴᴏᴡɴ ᴜsᴇʀ"
-        title = message.chat.title
-        username = f"@{message.chat.username}"
-        chat_id = message.chat.id
-        AMBOT = f"✫ <b><u>ɴᴇᴡ ɢʀᴏᴜᴘ</u></b> :\n\nᴄʜᴀᴛ ɪᴅ : {chat_id}\nᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ : {username}\nᴄʜᴀᴛ ᴛɪᴛʟᴇ : {title}\n\nᴀᴅᴅᴇᴅ ʙʏ : {added_by}"
-        reply_markup = InlineKeyboardMarkup([
-    [
-        InlineKeyboardButton(
-            message.from_user.first_name,
-            user_id=message.from_user.id
-        )
-    ]
-])
-        
-        await new_message(LOGGER_ID, AMBOT, reply_markup)
+
+@app.on_message(filters.new_chat_members, group=-2)
+async def on_new_chat_members(client, message):
+    if any(user.id == client.id for user in message.new_chat_members):
+        await log_membership(message, "New Group", "Added by")
+
 
 @app.on_message(filters.left_chat_member)
-async def on_left_chat_member(client: Client, message: Message):
-    if (await client.get_me()).id == message.left_chat_member.id:
-        remove_by = message.from_user.mention if message.from_user else "ᴜɴᴋɴᴏᴡɴ ᴜsᴇʀ"
-        title = message.chat.title
-        username = f"@{message.chat.username}"
-        chat_id = message.chat.id
-        AMBOTbye = f"✫ <b><u>ʟᴇғᴛ ɢʀᴏᴜᴘ</u></b> :\n\nᴄʜᴀᴛ ɪᴅ : {chat_id}\nᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ : {username}\nᴄʜᴀᴛ ᴛɪᴛʟᴇ : {title}\n\nʀᴇᴍᴏᴠᴇᴅ ʙʏ : {remove_by}"
-        reply_markup = InlineKeyboardMarkup([
-    [
-        InlineKeyboardButton(
-            message.from_user.first_name,
-            user_id=message.from_user.id
-        )
-    ]
-])
-
-        
-        await new_message(LOGGER_ID, AMBOTbye, reply_markup)
+async def on_left_chat_member(client, message):
+    if message.left_chat_member.id == client.id:
+        await log_membership(message, "Left Group", "Removed by")

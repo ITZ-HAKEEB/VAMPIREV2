@@ -2,7 +2,8 @@ import asyncio
 import importlib
 
 from pyrogram import idle
-from pytgcalls.exceptions import NoActiveGroupCall
+from ClassyMusic.core.log_group import send_log
+from ClassyMusic.core.userbot import assistants
 
 import config
 from ClassyMusic import LOGGER, app, userbot
@@ -40,16 +41,14 @@ async def init():
     LOGGER("ClassyMusic.plugins").info("Successfully Imported Modules...")
     await userbot.start()
     await Classy.start()
-    try:
-        await Classy.stream_call("https://te.legra.ph/file/29f784eb49d230ab62e9e.mp4")
-    except NoActiveGroupCall:
-        LOGGER("ClassyMusic").error(
-            "Please turn on the videochat of your log group/channel.\n\nStopping Bot..."
-        )
-        exit()
-    except:
-        pass
     await Classy.decorators()
+    await send_log(
+        app,
+        f"<blockquote><b>♫ Classy X Music is online</b></blockquote>\n"
+        f"<blockquote>{app.mention} · @{app.username}\n"
+        f"Bot ID · <code>{app.id}</code>\n"
+        f"Assistants started · {len(assistants)}</blockquote>",
+    )
     LOGGER("ClassyMusic").info(
         "Classy Music started successfully."
     )

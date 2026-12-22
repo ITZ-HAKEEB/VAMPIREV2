@@ -30,6 +30,10 @@
 
 ---
 
+## About Classy X Music
+
+Pass the playlist around without leaving Telegram. Queue a favourite, switch from audio to video, or let autoplay pick the next song when the room goes quiet. Anonymous group admins can request a track with `/play` and stay credited as **Anonymous Admin**.
+
 ## 01　Play a track
 
 [Add Classy X Music to your group](https://t.me/Classy_MusicBot?startgroup=true), start a voice chat and send `/play Yaad Na Aaye`. Anyone in the group can follow the song from the player.
@@ -59,7 +63,7 @@ For announcements, follow [@betabot_hub](https://t.me/betabot_hub). Ask the [sup
   <a href="#heroku"><img alt="Heroku" src="https://img.shields.io/badge/Heroku-7652A3?style=for-the-badge&amp;logo=heroku&amp;logoColor=white"></a>
 </p>
 
-**Prepare your Telegram accounts first.** Add your bot and assistant to a private log group, give them admin rights and start the group’s voice chat. Use a dedicated assistant account. Automatic leaving is enabled by default.
+**Prepare your Telegram accounts first.** Add the bot to a private log group where it can send messages. Set `LOGGER_ID` to the new group ID and restart. The log group needs neither an assistant nor an active voice chat. Use a dedicated assistant account. Automatic leaving is enabled by default.
 
 | Required variable | Value |
 | --- | --- |
@@ -70,7 +74,7 @@ For announcements, follow [@betabot_hub](https://t.me/betabot_hub). Ask the [sup
 | `LOGGER_ID` | Numeric log group ID, including the minus sign |
 | `OWNER_ID` | Your own numeric Telegram user ID. This account can run shell and Python commands. |
 
-Keep secrets in the hosting dashboard or a private `.env`. Never commit them. See [sample.env](https://github.com/TEAM-ISTKHAR/ClassyMusic/blob/main/sample.env) for optional API keys and support links. Scheduled promotion defaults to off.
+Keep secrets in the hosting dashboard or a private `.env`. Never commit them. See [sample.env](https://github.com/TEAM-ISTKHAR/ClassyMusic/blob/main/sample.env) for optional API keys and support links. There are no scheduled promotions.
 
 **Get the code once.** Open a Bash terminal with Git installed. Copy each command separately, in order. Stay in the same terminal and follow just one hosting guide.
 
@@ -199,7 +203,7 @@ heroku logs --tail --dyno worker
 
 ---
 
-**Sound check**　Send `/ping` to your own bot. Start a group voice chat and try `/play Yaad Na Aaye`. If the bot exits on startup, check the log group ID, admin permissions and active voice chat first.
+**Sound check**　Send `/ping` to your own bot. Start a group voice chat and try `/play Yaad Na Aaye`. If the startup log is missing, check the numeric group ID and bot permissions. A failed log message does not stop playback.
 
 <p align="center"><a href="https://t.me/Classy_MusicBot">♫ Open Classy X Music</a>　·　<a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/issues">Report a problem</a>　·　<a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/commits/main">Commit history</a></p>
 

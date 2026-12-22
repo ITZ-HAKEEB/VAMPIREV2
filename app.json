@@ -53,7 +53,7 @@
       "required": false
     },
     "LOGGER_ID": {
-      "description": "Numeric ID of the Telegram log group. Add the bot and assistant as admins.",
+      "description": "Numeric ID of the Telegram log group. Give the bot permission to send messages. No active log voice chat is needed.",
       "value": "",
       "required": true
     }

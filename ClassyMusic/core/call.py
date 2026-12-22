@@ -267,15 +267,6 @@ class Call:
         )
         await assistant.play(chat_id, stream)
 
-    async def stream_call(self, link):
-        assistant = await group_assistant(self, config.LOGGER_ID)
-        await assistant.play(
-            config.LOGGER_ID,
-            MediaStream(link),
-        )
-        await asyncio.sleep(0.2)
-        await assistant.leave_call(config.LOGGER_ID)
-
     async def join_call(
         self,
         chat_id: int,

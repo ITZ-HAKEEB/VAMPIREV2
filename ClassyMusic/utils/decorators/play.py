@@ -7,7 +7,7 @@ from pyrogram.errors import (
     UserAlreadyParticipant,
     UserNotParticipant,
 )
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.types import InlineKeyboardMarkup
 
 from ClassyMusic import YouTube, app
 from ClassyMusic.misc import SUDOERS
@@ -27,25 +27,32 @@ from strings import get_string
 links = {}
 
 
+def anonymous_admin(message):
+    # Only the group's own sender identity is an anonymous group admin.
+    return bool(message.sender_chat and message.sender_chat.id == message.chat.id)
+
+
+async def can_choose_track(query, requester):
+    if str(requester) != "0":
+        return str(query.from_user.id) == str(requester)
+    # Telegram cannot identify which anonymous admin sent the command.
+    try:
+        member = await app.get_chat_member(query.message.chat.id, query.from_user.id)
+        return member.status in (ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER)
+    except Exception:
+        return False
+
+
 def PlayWrapper(command):
     async def wrapper(client, message):
         language = await get_lang(message.chat.id)
         _ = get_string(language)
-        if message.sender_chat:
-            upl = InlineKeyboardMarkup(
-                [
-                    [
-                        InlineKeyboardButton(
-                            text="ʜᴏᴡ ᴛᴏ ғɪx ?",
-                            callback_data="AnonymousAdmin",
-                        ),
-                    ]
-                ]
-            )
-            return await message.reply_text(_["general_3"], reply_markup=upl)
+        anonymous = anonymous_admin(message)
+        if not anonymous and (message.sender_chat or not message.from_user):
+            return await message.reply_text(_["general_3"])
 
         if await is_maintenance() is False:
-            if message.from_user.id not in SUDOERS:
+            if anonymous or message.from_user.id not in SUDOERS:
                 return await message.reply_text(
                     text=f"{app.mention} ɪs ᴜɴᴅᴇʀ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ, ᴠɪsɪᴛ <a href={SUPPORT_CHAT}>sᴜᴘᴘᴏʀᴛ ᴄʜᴀᴛ</a> ғᴏʀ ᴋɴᴏᴡɪɴɢ ᴛʜᴇ ʀᴇᴀsᴏɴ.",
                     disable_web_page_preview=True,
@@ -91,7 +98,7 @@ def PlayWrapper(command):
             channel = None
         playmode = await get_playmode(message.chat.id)
         playty = await get_playtype(message.chat.id)
-        if playty != "Everyone":
+        if not anonymous and playty != "Everyone":
             if message.from_user.id not in SUDOERS:
                 admins = adminlist.get(message.chat.id)
                 if not admins:
