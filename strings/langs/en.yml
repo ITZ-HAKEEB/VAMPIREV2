@@ -91,7 +91,7 @@ start_4 : "🎄 <b>sᴜᴘᴇʀɢʀᴏᴜᴘ ɴᴇᴇᴅᴇᴅ</b> 🎄\n\nᴘʟ
 start_5 : "<b>↝ ʙʟᴀᴄᴋʟɪsᴛᴇᴅ ᴄʜᴀᴛ ↜</b>\n\nᴛʜɪs ᴄʜᴀᴛ ɪs ʙʟᴀᴄᴋʟɪsᴛᴇᴅ ᴏɴ {0} ᴅᴀᴛᴀʙᴀsᴇ.\nʀᴇǫᴜᴇsᴛ ᴀ <a href={1}>sᴜᴅᴏ ᴜsᴇʀ</a> ᴛᴏ ᴜɴʙʟᴀᴄᴋʟɪsᴛ ʏᴏᴜʀ ᴄʜᴀᴛ ᴏʀ ᴠɪsɪᴛ <a href={2}>sᴜᴘᴘᴏʀᴛ ᴄʜᴀᴛ.</a>"
 start_6 : "<blockquote><b>▣ Track Info</b></blockquote>\n<blockquote>▣ <b>Title</b> : {0}\n▣ <b>Duration</b> : {1}\n▣ <b>Views</b> : {2}\n▣ <b>Published</b> : {3}\n▣ <b>Channel</b> : <a href=\"{4}\">{5}</a>\nSearch by {6}</blockquote>"
 
-help_1 : "<blockquote><b>▣ Help Menu</b></blockquote>\n<blockquote>Choose a category below to see its commands.\nNeed a hand? <a href=\"{0}\">Ask in support</a>.</blockquote>"
+help_1 : "<blockquote><b>▣ Help Menu</b></blockquote>\n<blockquote>Choose a category below to see its commands.\nNeed a hand? <a href=\"{0}\">Get personal help</a>.</blockquote>"
 help_2 : "ᴄʟɪᴄᴋ ᴏɴ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ ᴍʏ ʜᴇʟᴘ ᴍᴇɴᴜ ɪɴ ʏᴏᴜʀ ᴘᴍ."
 
 lang_1 : "» ᴘʟᴇᴀsᴇ ᴄʜᴏᴏsᴇ ᴛʜᴇ ʟᴀɴɢᴜᴀɢᴇ ᴡʜɪᴄʜ ʏᴏᴜ ᴡᴀɴɴᴀ sᴇᴛ ᴀs ᴛʜɪs ɢʀᴏᴜᴘ's ᴅᴇғᴀᴜʟᴛ ʟᴀɴɢᴜᴀɢᴇ :"

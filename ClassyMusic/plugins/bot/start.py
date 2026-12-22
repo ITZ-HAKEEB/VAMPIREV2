@@ -35,7 +35,7 @@ async def start_pm(client, message: Message, _):
             keyboard = help_pannel(_)
             return await message.reply_photo(
                 photo=config.START_IMG_URL,
-                caption=_["help_1"].format(config.SUPPORT_CHAT),
+                caption=_["help_1"].format(config.HELP_CONTACT),
                 reply_markup=keyboard,
             )
         if name[0:3] == "sud":

@@ -11,6 +11,12 @@
   <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/fork"><img alt="Fork repo" src="https://img.shields.io/badge/Fork%20repo-433956?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
 </p>
 
+<p align="center">
+  <a href="https://t.me/betabot_hub"><img alt="Updates" src="https://img.shields.io/badge/Updates-8654AD?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
+  <a href="https://t.me/betabot_support"><img alt="Support Group" src="https://img.shields.io/badge/Support%20Group-2089C5?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
+  <a href="https://t.me/NotyAlexx"><img alt="Get Help" src="https://img.shields.io/badge/Get%20Help-A74878?style=for-the-badge&amp;logo=telegram&amp;logoColor=white"></a>
+</p>
+
 <p align="center"><a href="https://t.me/Classy_MusicBot"><b>@Classy_MusicBot</b></a>　·　<a href="https://github.com/TEAM-ISTKHAR">TEAM-ISTKHAR</a></p>
 
 <p align="center">
@@ -42,6 +48,8 @@
 | `/pause` · `/resume` · `/stop` | Control playback |
 | `/autoplay` | Choose whether similar songs play when the queue ends |
 | `/help` | Browse all commands |
+
+For announcements, follow [@betabot_hub](https://t.me/betabot_hub). Ask the [support group](https://t.me/betabot_support) or [message @NotyAlexx](https://t.me/NotyAlexx) for help.
 
 ## 02　Host your own bot
 
@@ -193,6 +201,6 @@ heroku logs --tail --dyno worker
 
 **Sound check**　Send `/ping` to your own bot. Start a group voice chat and try `/play Yaad Na Aaye`. If the bot exits on startup, check the log group ID, admin permissions and active voice chat first.
 
-<p align="center"><a href="https://t.me/Classy_MusicBot">♫ Open Classy X Music</a>　·　<a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/issues">Report a problem</a>　·　<a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/commits/main">Updates</a></p>
+<p align="center"><a href="https://t.me/Classy_MusicBot">♫ Open Classy X Music</a>　·　<a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/issues">Report a problem</a>　·　<a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/commits/main">Commit history</a></p>
 
 <sub>Maintained by <a href="https://github.com/TEAM-ISTKHAR">TEAM-ISTKHAR</a>. Based on AnonXMusic by AnonymousX1025, with thanks to Team Yukki.</sub>
