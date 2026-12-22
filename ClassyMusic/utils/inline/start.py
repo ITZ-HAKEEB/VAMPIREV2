@@ -34,3 +34,18 @@ def private_panel(_):
         ],
     ]
     return buttons
+
+
+def private_caption(strings, user, bot):
+    import time
+
+    import psutil
+
+    from ClassyMusic.misc import _boot_
+    from ClassyMusic.utils.formatters import get_readable_time
+
+    uptime = get_readable_time(max(0, int(time.time() - _boot_))) or "0s"
+    return strings["start_2"].format(
+        user, bot, uptime, f"{psutil.disk_usage('/').percent}%",
+        f"{psutil.cpu_percent()}%", f"{psutil.virtual_memory().percent}%",
+    )
