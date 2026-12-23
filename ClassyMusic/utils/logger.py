@@ -1,3 +1,4 @@
+
 from html import escape
 
 from ClassyMusic import app
@@ -26,5 +27,29 @@ async def play_logs(message, streamtype):
         f"<b>Chat ID</b> · <code>{chat.id}</code>\n"
         f"<b>Requested by</b> · {requester}\n"
         f"<b>Query</b> · {escape(query[:500])}\n"
+        f"<b>Source</b> · {escape(str(streamtype))}",
+    )
+
+
+async def autoplay_logs(chat_id, title, duration="—", streamtype="Autoplay", chat_title=None):
+    chat_id = int(chat_id)
+    if chat_id == LOGGER_ID or not await is_on_off(2):
+        return
+    handle = "Private"
+    if not chat_title:
+        try:
+            chat = await app.get_chat(chat_id)
+            chat_title = chat.title or str(chat_id)
+            handle = f"@{chat.username}" if chat.username else "Private"
+        except Exception:
+            chat_title = str(chat_id)
+    await send_log(
+        app,
+        f"<b>♫ {app.mention} · Autoplay Log</b>\n"
+        f"<b>Chat</b> · {escape(chat_title)} · {handle}\n"
+        f"<b>Chat ID</b> · <code>{chat_id}</code>\n"
+        f"<b>Requested by</b> · Autoplay\n"
+        f"<b>Track</b> · {escape(str(title)[:500])}\n"
+        f"<b>Duration</b> · {escape(str(duration))}\n"
         f"<b>Source</b> · {escape(str(streamtype))}",
     )
