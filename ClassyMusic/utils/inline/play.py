@@ -2,7 +2,7 @@ from ClassyMusic.utils.ui import button as InlineKeyboardButton
 from roohifont import _fmt, _to_sec
 from ClassyMusic.utils.formatters import time_to_seconds
 from ClassyMusic import app
-from config import SUPPORT_CHANNEL, SUPPORT_CHAT
+
 
 def track_markup(_, videoid, user_id, channel, fplay):
     buttons = [
@@ -26,9 +26,6 @@ def track_markup(_, videoid, user_id, channel, fplay):
     return buttons
 
 
-MORE_OPEN = set()
-
-
 def _now(chat_id):
     from ClassyMusic.misc import db
     queue = db.get(int(chat_id)) or []
@@ -38,7 +35,7 @@ def _now(chat_id):
 def progress_bar(played, dur, size=9):
     p, d = _to_sec(played), _to_sec(dur)
     pos = max(0, min(size, int(size * p / d))) if d else 0
-    return f"{_fmt(p)} {'—' * pos}●{'—' * (size-pos)} {_fmt(d) if d else dur}"
+    return f"{_fmt(p)} {'—' * pos}●{'—' * (size - pos)} {_fmt(d) if d else dur}"
 
 
 def autoplay_row(chat_id):
@@ -50,7 +47,7 @@ def autoplay_row(chat_id):
     )]
 
 
-def stream_markup_timer(_, chat_id, played=None, dur=None, more=False):
+def stream_markup_timer(_, chat_id, played=None, dur=None):
     if played is None or dur is None:
         p, d = _now(chat_id)
         played = p if played is None else played
@@ -58,16 +55,6 @@ def stream_markup_timer(_, chat_id, played=None, dur=None, more=False):
     rows = []
     if _to_sec(dur):
         rows.append([InlineKeyboardButton(progress_bar(played, dur), callback_data="GetTimer")])
-    if more:
-        rows.extend([
-            [InlineKeyboardButton("↻ Loop", callback_data=f"ADMIN Loop|{chat_id}"),
-             InlineKeyboardButton("⇄ Shuffle", callback_data=f"ADMIN Shuffle|{chat_id}"),
-             InlineKeyboardButton("Speed", callback_data=f"ADMIN Speed|{chat_id}")],
-            autoplay_row(chat_id),
-            [InlineKeyboardButton("Updates", url=SUPPORT_CHANNEL), InlineKeyboardButton("Support", url=SUPPORT_CHAT)],
-            [InlineKeyboardButton("Back ⟲", callback_data=f"ADMIN Back|{chat_id}")],
-        ])
-        return rows
     rows.extend([
         [
             InlineKeyboardButton("▷", callback_data=f"ADMIN Resume|{chat_id}"),
@@ -76,12 +63,6 @@ def stream_markup_timer(_, chat_id, played=None, dur=None, more=False):
             InlineKeyboardButton("‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),
             InlineKeyboardButton("▢", callback_data=f"ADMIN Stop|{chat_id}"),
         ],
-        [
-            InlineKeyboardButton("-15ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
-            InlineKeyboardButton("More", callback_data=f"ADMIN More|{chat_id}"),
-            InlineKeyboardButton("15ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
-        ],
-        [InlineKeyboardButton("Updates", url=SUPPORT_CHANNEL), InlineKeyboardButton("Support", url=SUPPORT_CHAT)],
         autoplay_row(chat_id),
         [InlineKeyboardButton("Close", callback_data="close")],
     ])
@@ -156,8 +137,4 @@ def slider_markup(_, videoid, user_id, query, query_type, channel, fplay):
             ),
             InlineKeyboardButton(
                 text="▷",
-                callback_data=f"slider F|{query_type}|{query}|{user_id}|{channel}|{fplay}",
-            ),
-        ],
-    ]
-    return buttons
+                callback_data=f"slider F|{query_type}|{
