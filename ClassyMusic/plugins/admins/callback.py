@@ -40,6 +40,13 @@ from config import (
 )
 from strings import get_string
 
+async def _remove_replayed_card(message):
+    try:
+        await message.delete()
+    except Exception:
+        pass
+
+
 checker = {}
 upvoters = {}
 
@@ -203,10 +210,14 @@ async def del_back_playlist(client, CallbackQuery, _):
         await CallbackQuery.answer()
         await Classy.stop_stream(chat_id)
         await set_loop(chat_id, 0)
-        await CallbackQuery.message.reply_text(
-            _["admin_5"].format(mention), reply_markup=close_markup(_)
+        await app.send_message(
+            CallbackQuery.message.chat.id, _["admin_5"].format(mention),
+            reply_markup=close_markup(_),
         )
-        await CallbackQuery.message.delete()
+        try:
+            await CallbackQuery.message.delete()
+        except Exception:
+            pass
     elif command == "Skip":
         await CallbackQuery.answer()
         continued = await Classy.advance_stream(chat_id)
@@ -217,12 +228,11 @@ async def del_back_playlist(client, CallbackQuery, _):
         except Exception:
             pass
         if not continued:
-            await CallbackQuery.message.reply_text(
+            await app.send_message(
+                CallbackQuery.message.chat.id,
                 render_card(_, "admin_6", mention, CallbackQuery.message.chat.title),
                 reply_markup=close_markup(_),
             )
-        else:
-            await CallbackQuery.message.reply_text(f"♫ {fancy('Track skipped by')} {mention}", reply_markup=close_markup(_))
     elif command == "Replay":
         check = db.get(chat_id)
         if not check:
@@ -272,7 +282,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
-            await CallbackQuery.edit_message_text(txt, reply_markup=close_markup(_))
+            await _remove_replayed_card(CallbackQuery.message)
         elif "vid_" in queued:
             mystic = await CallbackQuery.message.reply_text(
                 _["call_7"], disable_web_page_preview=True
@@ -308,7 +318,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "stream"
-            await CallbackQuery.edit_message_text(txt, reply_markup=close_markup(_))
+            await _remove_replayed_card(CallbackQuery.message)
             await mystic.delete()
         elif "index_" in queued:
             try:
@@ -323,7 +333,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
-            await CallbackQuery.edit_message_text(txt, reply_markup=close_markup(_))
+            await _remove_replayed_card(CallbackQuery.message)
         else:
             if videoid == "telegram":
                 image = None
@@ -379,7 +389,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                 )
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
-            await CallbackQuery.edit_message_text(txt, reply_markup=close_markup(_))
+            await _remove_replayed_card(CallbackQuery.message)
 
 
 async def markup_timer():

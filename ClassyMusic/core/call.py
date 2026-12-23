@@ -32,7 +32,7 @@ from ClassyMusic.utils.database import (
 from ClassyMusic.utils.exceptions import AssistantErr
 from ClassyMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
 from ClassyMusic.utils.inline.play import stream_markup
-from ClassyMusic.utils.stream.autoclear import auto_clean
+from ClassyMusic.utils.stream.autoclear import auto_clean, delete_player_card
 from ClassyMusic.utils.stream.queue import put_queue
 from ClassyMusic.utils.thumbnails import get_thumb
 from strings import get_string
@@ -43,7 +43,10 @@ _transition_locks = {}
 
 
 async def _clear_(chat_id):
+    old_queue = db.get(chat_id) or []
     db[chat_id] = []
+    for item in old_queue:
+        await delete_player_card(item)
     await remove_active_video_chat(chat_id)
     await remove_active_chat(chat_id)
 
@@ -221,7 +224,8 @@ class Call:
         assistant = await group_assistant(self, chat_id)
         try:
             check = db.get(chat_id)
-            check.pop(0)
+            popped = check.pop(0)
+            await auto_clean(popped)
         except:
             pass
         await remove_active_video_chat(chat_id)
@@ -356,6 +360,13 @@ class Call:
             except Exception as exc:
                 LOGGER(__name__).warning(f"Player notification failed: {exc}")
                 return
+        if not db.get(chat_id) or db[chat_id][0] is not item:
+            try:
+                await run.delete()
+            except Exception:
+                pass
+            return
+        await delete_player_card(item)
         item["mystic"] = run
         item["markup"] = "stream"
 
