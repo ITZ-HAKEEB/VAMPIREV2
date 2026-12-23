@@ -336,7 +336,7 @@ class Call:
         elif not item["file"].startswith("index_"):
             link = f"https://t.me/{app.username}?start=info_{vidid}"
             try:
-                photo = await get_thumb(vidid)
+                photo = await get_thumb(vidid, title=title, duration=item.get("dur"))
             except Exception:
                 pass
         caption = (
