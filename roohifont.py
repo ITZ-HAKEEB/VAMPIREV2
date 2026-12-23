@@ -80,8 +80,6 @@ def player_caption(link, title, dur, user=None, video=None):
     )
     if user:
         body += f"\n▫️ <b>{fancy('Requested by')} :</b> {html.escape(str(user))}"
-    if user and ("ᴀᴜᴛᴏᴘʟᴀʏ" in str(user) or "autoplay" in str(user).casefold()):
-        body += f"\n\n🎧 <b>{fancy('Autoplay song')}</b> • {fancy('Related track')}"
     return head + "\n" + quote(body, expandable=True)
 
 
