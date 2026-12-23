@@ -1,4 +1,5 @@
 from strings.cards import render_card
+from roohifont import fancy
 import asyncio
 import os
 from datetime import datetime, timedelta
@@ -336,13 +337,15 @@ class Call:
         elif not item["file"].startswith("index_"):
             link = f"https://t.me/{app.username}?start=info_{vidid}"
             try:
-                photo = await get_thumb(vidid, title=title, duration=item.get("dur"))
+                photo = await asyncio.wait_for(get_thumb(vidid, title=title, duration=item.get("dur"), thumbnail=item.get("thumbnail")), timeout=18)
             except Exception:
                 pass
+        if not db.get(chat_id) or db[chat_id][0] is not item:
+            return
         caption = (
-            render_card(language, "stream_2", user)
+            render_card(language, "stream_2", user, video=item["streamtype"] == "video")
             if item["file"].startswith("index_")
-            else render_card(language, "stream_1", link, title[:60], item["dur"], user)
+            else render_card(language, "stream_1", link, title[:60], item["dur"], user, video=item["streamtype"] == "video")
         )
         markup = InlineKeyboardMarkup(stream_markup(language, chat_id))
         try:
@@ -394,10 +397,11 @@ class Call:
                     return False
                 await put_queue(
                     chat_id, original_chat_id, file_path, candidate["title"],
-                    candidate["duration_min"], "Autoplay", vidid, 1, "audio", forceplay=True,
+                    candidate["duration_min"], "🔁 ᴀᴜᴛᴏᴘʟᴀʏ", vidid, 1, "audio", forceplay=True,
                 )
+                db[chat_id][0]["thumbnail"] = candidate.get("thumb")
                 await self._set_playing_state(chat_id, False)
-                await self._show_now_playing(chat_id, db[chat_id][0])
+                asyncio.create_task(self._show_now_playing(chat_id, db[chat_id][0]))
                 return True
             except Exception as exc:
                 LOGGER(__name__).warning(f"Autoplay candidate failed in {chat_id}: {exc}")
@@ -442,6 +446,11 @@ class Call:
                         if check:
                             continue
                     if db.get(chat_id) is check:
+                        if seed and await is_autoplay_on(chat_id):
+                            try:
+                                await app.send_message(seed.get("chat_id", chat_id), fancy("♫ Autoplay: no related track is available right now."))
+                            except Exception:
+                                pass
                         await _clear_(chat_id)
                         try:
                             await client.leave_call(chat_id)

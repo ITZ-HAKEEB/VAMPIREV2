@@ -20,6 +20,8 @@ from urllib.parse import urlparse
 import aiohttp
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
+from ClassyMusic.utils.playercard import render_card as render_player_card
+
 import config
 from config import YOUTUBE_IMG_URL
 
@@ -62,50 +64,7 @@ def changeImageSize(maxWidth, maxHeight, image):
 
 
 def render_thumb(youtube, videoid, title, duration, views, channel):
-    """Yukki 'NOW PLAYING' card built from an already-loaded cover image."""
-    image1 = changeImageSize(1280, 720, youtube)
-    image2 = image1.convert("RGBA")
-    background = image2.filter(filter=ImageFilter.BoxBlur(30))
-    background = ImageEnhance.Brightness(background).enhance(0.6)
-
-    # Square-crop the cover first: the 500px logo box must stay inside the image.
-    w, h = youtube.size
-    side = min(w, h)
-    square = youtube.crop(((w - side) / 2, (h - side) / 2, (w + side) / 2, (h + side) / 2))
-    logo = square.resize((500, 500))
-    logo.thumbnail((520, 520), Image.LANCZOS)
-    logo = ImageOps.expand(logo, border=15, fill="white")
-    background.paste(logo, (50, 100))
-
-    draw = ImageDraw.Draw(background)
-    font = _font("font2.ttf", 40)
-    font2 = _font("font2.ttf", 70)
-    arial = _font("font2.ttf", 30)
-    name_font = _font("font.ttf", 30)
-
-    draw.text((5, 5), f"{MUSIC_BOT_NAME}", fill="white", font=name_font)
-    draw.text(
-        (600, 150),
-        "NOW PLAYING",
-        fill="white",
-        stroke_width=2,
-        stroke_fill="white",
-        font=font2,
-    )
-    for j, line in enumerate(textwrap.wrap(title, width=32)[:2]):
-        draw.text(
-            (600, 280 + 60 * j),
-            line,
-            fill="white",
-            stroke_width=1,
-            stroke_fill="white",
-            font=font,
-        )
-    draw.text((600, 450), f"Views : {views[:23]}", (255, 255, 255), font=arial)
-    draw.text((600, 500), f"Duration : {duration[:23]} Mins", (255, 255, 255), font=arial)
-    draw.text((600, 550), f"Channel : {channel}", (255, 255, 255), font=arial)
-
-    return _save_image(background, CACHE / f"{videoid}.png")
+    return _save_image(render_player_card(youtube, title, channel, duration), CACHE / f"{videoid}.png")
 
 
 def _valid_cache(path):
@@ -168,7 +127,7 @@ async def gen_thumb(videoid, title=None, duration=None, thumbnail=None):
     videoid = str(videoid)
     if not VIDEO_ID.fullmatch(videoid):
         return YOUTUBE_IMG_URL
-    cache_path = CACHE / f"{videoid}.png"
+    cache_path = CACHE / f"{videoid}_roohi.png"
     if cache_path.is_file() and await asyncio.to_thread(_valid_cache, cache_path):
         return str(cache_path)
 
@@ -206,7 +165,7 @@ async def gen_thumb(videoid, title=None, duration=None, thumbnail=None):
 
     try:
         return await asyncio.to_thread(
-            render_thumb, cover, videoid, title, duration, str(views), str(channel)
+            render_thumb, cover, f"{videoid}_roohi", title, duration, str(views), str(channel)
         )
     except Exception as exc:
         LOGGER.warning("Thumbnail card failed for %s: %s; sending original cover", videoid, exc)

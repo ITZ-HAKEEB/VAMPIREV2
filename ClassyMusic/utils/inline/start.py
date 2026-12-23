@@ -1,4 +1,5 @@
-from pyrogram.types import InlineKeyboardButton
+from ClassyMusic.utils.ui import button as InlineKeyboardButton
+from roohifont import fancy, start_caption
 
 import config
 from ClassyMusic import app
@@ -10,30 +11,20 @@ def start_panel(_):
             InlineKeyboardButton(
                 text=_["S_B_1"], url=f"https://t.me/{app.username}?startgroup=true"
             ),
-            InlineKeyboardButton(text="Cʜᴀᴛ Gʀᴏᴜᴘ", url=config.CHAT_GROUP),
+            InlineKeyboardButton(text="Chat Group", url=config.CHAT_GROUP),
         ],
     ]
     return buttons
 
 
 def private_panel(_):
-    buttons = [
-        [
-            InlineKeyboardButton(
-                text=_["S_B_3"],
-                url=f"https://t.me/{app.username}?startgroup=true",
-            )
-        ],
-        [InlineKeyboardButton(text=_["S_B_4"], callback_data="settings_back_helper")],
-        [
-            InlineKeyboardButton(text="Sᴜᴘᴘᴏʀᴛ", url=config.SUPPORT_CHAT),
-            InlineKeyboardButton(text=_["S_B_2"], url=config.SUPPORT_CHAT),
-        ],
-        [
-            InlineKeyboardButton(text="Uᴘᴅᴀᴛᴇs", url=config.SUPPORT_CHANNEL),
-        ],
+    return [
+        [InlineKeyboardButton("✧₊ Add me to your chat ₊✧", url=f"https://t.me/{app.username}?startgroup=true")],
+        [InlineKeyboardButton("Help & Commands", callback_data="settings_back_helper")],
+        [InlineKeyboardButton("Updates", url=config.SUPPORT_CHANNEL),
+         InlineKeyboardButton("Support", url=config.SUPPORT_CHAT)],
+        [InlineKeyboardButton("Chat Group", url=config.CHAT_GROUP)],
     ]
-    return buttons
 
 
 def private_caption(strings, user, bot):
@@ -45,7 +36,9 @@ def private_caption(strings, user, bot):
     from ClassyMusic.utils.formatters import get_readable_time
 
     uptime = get_readable_time(max(0, int(time.time() - _boot_))) or "0s"
-    return strings["start_2"].format(
-        user, bot, uptime, f"{psutil.disk_usage('/').percent}%",
-        f"{psutil.cpu_percent()}%", f"{psutil.virtual_memory().percent}%",
+    return start_caption(user, bot) + (
+        f"\n\n<b>{fancy('Uptime')}:</b> {uptime}\n"
+        f"<b>{fancy('Storage')}:</b> {psutil.disk_usage('/').percent}%\n"
+        f"<b>{fancy('CPU')}:</b> {psutil.cpu_percent()}%\n"
+        f"<b>{fancy('RAM')}:</b> {psutil.virtual_memory().percent}%"
     )

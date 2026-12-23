@@ -1,4 +1,5 @@
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.types import InlineKeyboardMarkup
+from ClassyMusic.utils.ui import button as InlineKeyboardButton
 
 from config import SUPPORT_CHAT
 

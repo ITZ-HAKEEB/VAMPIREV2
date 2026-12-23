@@ -1,4 +1,5 @@
 from strings.cards import render_card
+from roohifont import fancy
 from pyrogram import filters
 from pyrogram.types import Message
 
@@ -34,7 +35,7 @@ async def skip(cli, message: Message, _, chat_id):
     if continued is None:
         return await message.reply_text("Changing track, please wait.")
     if continued:
-        return await message.reply_text(f"♫ Track skipped by {user}", reply_markup=close_markup(_))
+        return await message.reply_text(f"♫ {fancy('Track skipped by')} {user}", reply_markup=close_markup(_))
     return await message.reply_text(
         render_card(_, "admin_6", user, message.chat.title),
         reply_markup=close_markup(_),

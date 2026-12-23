@@ -1,6 +1,6 @@
 from typing import Union
 
-from pyrogram.types import InlineKeyboardButton
+from ClassyMusic.utils.ui import button as InlineKeyboardButton
 
 
 def setting_markup(_):

@@ -1,5 +1,7 @@
 from strings.cards import render_card
 import asyncio
+import random
+from roohifont import fancy
 
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -10,6 +12,7 @@ from ClassyMusic.misc import SUDOERS, db
 from ClassyMusic.utils.database import (
     get_active_chats,
     get_lang,
+    get_loop,
     get_upvote_count,
     is_active_chat,
     is_music_playing,
@@ -20,7 +23,8 @@ from ClassyMusic.utils.database import (
 )
 from ClassyMusic.utils.decorators.language import languageCB
 from ClassyMusic.utils.formatters import seconds_to_min
-from ClassyMusic.utils.inline import close_markup, stream_markup, stream_markup_timer
+from ClassyMusic.utils.inline import close_markup, stream_markup, stream_markup_timer, speed_markup
+from ClassyMusic.utils.inline.play import MORE_OPEN
 from ClassyMusic.utils.stream.autoclear import auto_clean
 from ClassyMusic.utils.thumbnails import get_thumb
 import config
@@ -132,6 +136,51 @@ async def del_back_playlist(client, CallbackQuery, _):
                         return await CallbackQuery.answer(
                             _["admin_14"], show_alert=True
                         )
+    if command in ("More", "Back"):
+        key = (CallbackQuery.message.chat.id, CallbackQuery.message.id)
+        if command == "More":
+            if len(MORE_OPEN) > 2000:
+                MORE_OPEN.clear()
+            MORE_OPEN.add(key)
+        else:
+            MORE_OPEN.discard(key)
+        await CallbackQuery.answer()
+        return await CallbackQuery.edit_message_reply_markup(
+            reply_markup=InlineKeyboardMarkup(stream_markup_timer(_, chat_id, more=command == "More"))
+        )
+    if command in ("SeekBack", "SeekForward"):
+        playing = db.get(chat_id)
+        if not playing or not playing[0].get("seconds"):
+            return await CallbackQuery.answer(fancy("Cannot seek this stream."), show_alert=True)
+        item = playing[0]
+        path = item.get("speed_path") or item["file"]
+        if path.startswith(("vid_", "live_", "index_")):
+            return await CallbackQuery.answer(fancy("Cannot seek this stream."), show_alert=True)
+        delta = -15 if command == "SeekBack" else 15
+        target = max(0, min(int(item.get("seconds", 0)) - 3, int(item.get("played", 0)) + delta))
+        try:
+            await Classy.seek_stream(chat_id, path, seconds_to_min(target), item["dur"], item["streamtype"])
+            if db.get(chat_id) and db[chat_id][0] is item:
+                item["played"] = target
+            return await CallbackQuery.answer(f"⏱ {seconds_to_min(target)}")
+        except Exception:
+            return await CallbackQuery.answer(fancy("Seek failed."), show_alert=True)
+    if command == "Loop":
+        current = await get_loop(chat_id)
+        nxt = 5 if not current else (10 if current < 10 else 0)
+        await set_loop(chat_id, nxt)
+        return await CallbackQuery.answer(fancy(f"Loop: {nxt}" if nxt else "Loop off"), show_alert=True)
+    if command == "Shuffle":
+        check = db.get(chat_id)
+        if not check or len(check) < 3:
+            return await CallbackQuery.answer(fancy("Not enough queued tracks."), show_alert=True)
+        rest = check[1:]
+        random.shuffle(rest)
+        check[1:] = rest
+        return await CallbackQuery.answer(fancy("Queue shuffled."))
+    if command == "Speed":
+        await CallbackQuery.answer()
+        return await CallbackQuery.message.reply_text(fancy("Playback speed"), reply_markup=speed_markup(_, chat_id))
     if command == "Pause":
         if not await is_music_playing(chat_id):
             return await CallbackQuery.answer(_["admin_1"], show_alert=True)
@@ -173,7 +222,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                 reply_markup=close_markup(_),
             )
         else:
-            await CallbackQuery.message.reply_text(f"♫ Track skipped by {mention}", reply_markup=close_markup(_))
+            await CallbackQuery.message.reply_text(f"♫ {fancy('Track skipped by')} {mention}", reply_markup=close_markup(_))
     elif command == "Replay":
         check = db.get(chat_id)
         if not check:
@@ -218,7 +267,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                     title[:23],
                     duration,
                     user,
-                ),
+                video=bool(status)),
                 reply_markup=InlineKeyboardMarkup(button),
             )
             db[chat_id][0]["mystic"] = run
@@ -254,7 +303,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                     title[:23],
                     duration,
                     user,
-                ),
+                video=bool(status)),
                 reply_markup=InlineKeyboardMarkup(button),
             )
             db[chat_id][0]["mystic"] = run
@@ -269,7 +318,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             button = stream_markup(_, chat_id)
             run = await CallbackQuery.message.reply_photo(
                 photo=STREAM_IMG_URL,
-                caption=render_card(_, "stream_2", user),
+                caption=render_card(_, "stream_2", user, video=bool(status)),
                 reply_markup=InlineKeyboardMarkup(button),
             )
             db[chat_id][0]["mystic"] = run
@@ -296,8 +345,8 @@ async def del_back_playlist(client, CallbackQuery, _):
                     if str(streamtype) == "audio"
                     else TELEGRAM_VIDEO_URL,
                     caption=render_card(_, "stream_1",
-                        config.SUPPORT_CHAT, title[:23], duration, user
-                    ),
+                        config.SUPPORT_CHAT, title[:23], duration, user,
+                    video=bool(status)),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
                 db[chat_id][0]["mystic"] = run
@@ -309,8 +358,8 @@ async def del_back_playlist(client, CallbackQuery, _):
                     if str(streamtype) == "audio"
                     else TELEGRAM_VIDEO_URL,
                     caption=render_card(_, "stream_1",
-                        config.SUPPORT_CHAT, title[:23], duration, user
-                    ),
+                        config.SUPPORT_CHAT, title[:23], duration, user,
+                    video=bool(status)),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
                 db[chat_id][0]["mystic"] = run
@@ -325,7 +374,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                         title[:23],
                         duration,
                         user,
-                    ),
+                    video=bool(status)),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
                 db[chat_id][0]["mystic"] = run
@@ -368,6 +417,7 @@ async def markup_timer():
                         chat_id,
                         seconds_to_min(item["played"]),
                         item["dur"],
+                        more=(mystic.chat.id, mystic.id) in MORE_OPEN,
                     )
                     if not db.get(chat_id) or db[chat_id][0] is not item:
                         continue

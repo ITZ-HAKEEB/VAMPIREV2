@@ -32,3 +32,11 @@ for filename in os.listdir(r"./strings/langs/"):
     except:
         print("There is some issue with the language file inside bot.")
         exit()
+
+# Keep the existing translations and callbacks; style displayed strings only.
+from roohifont import fancy
+
+for lang in languages.values():
+    for key, value in list(lang.items()):
+        if key != "name" and isinstance(value, str):
+            lang[key] = fancy(value)

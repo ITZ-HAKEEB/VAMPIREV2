@@ -30,10 +30,7 @@ from typing import Optional
 
 import aiohttp
 import yt_dlp
-try:
-    from py_yt import VideosSearch
-except ImportError:
-    from youtubesearchpython.__future__ import VideosSearch
+from py_yt import VideosSearch
 
 # =========================================================
 # CONFIG
@@ -309,7 +306,7 @@ def note_played(chat_id: int, title: str, vidid: str = None, by: str = "",
         if len(titles) > _TITLE_HISTORY_LIMIT:
             del titles[: len(titles) - _TITLE_HISTORY_LIMIT]
 
-    if AUTOPLAY_MARK in (by or "") or (by or "").casefold() == "autoplay":
+    if AUTOPLAY_MARK in (by or "") or "autoplay" in (by or "").casefold():
         _last_auto[chat_id] = key
         return
     # A human asked for this -> it shapes the vibe.
@@ -515,9 +512,7 @@ def _from_search_result(v: dict) -> Optional[dict]:
 
 
 # ---- Fast path: YouTube InnerTube /next (same call the Go bot uses) ----
-_YT_NEXT_URL = "https://www.youtube.com/youtubei/v1/next"
-if os.getenv("YT_API_KEY"):
-    _YT_NEXT_URL += "?key=" + os.environ["YT_API_KEY"]
+_YT_NEXT_URL = "https://www.youtube.com/youtubei/v1/next?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"
 _YT_CONTEXT = {"client": {"clientName": "WEB", "clientVersion": "2.20240229.01.00", "hl": "en"}}
 _LABEL_RE = re.compile(r"(\d+)\s*(hour|minute|second)", re.I)
 
@@ -576,7 +571,6 @@ async def _mix_innertube(video_id: str) -> list:
             data = await resp.json(content_type=None)
     items = _dig(data, "contents", "twoColumnWatchNextResults", "playlist",
                  "playlist", "contents") or []
-    # YouTube often returns recommendations instead of a Mix playlist.
     def walk(node):
         if isinstance(node, dict):
             if "compactVideoRenderer" in node or "playlistPanelVideoRenderer" in node:
@@ -587,8 +581,8 @@ async def _mix_innertube(video_id: str) -> list:
         elif isinstance(node, list):
             for value in node:
                 yield from walk(value)
-    recommendations = _dig(data, "contents", "twoColumnWatchNextResults", "secondaryResults") or {}
-    items = list(items) + list(walk(recommendations))
+    related = _dig(data, "contents", "twoColumnWatchNextResults", "secondaryResults") or {}
+    items = list(items) + list(walk(related))
     return [c for c in (_from_innertube_entry(i) for i in items) if c]
 
 
@@ -618,14 +612,19 @@ async def _search(query: str, limit: int = 15) -> list:
     if not query:
         return []
     try:
+        data = await asyncio.wait_for(VideosSearch(query, limit=limit).next(), timeout=8)
+        results = data.get("result", []) if isinstance(data, dict) else []
+        candidates = [c for c in (_from_search_result(x) for x in results) if c]
+        if candidates:
+            return candidates
+    except Exception as exc:
+        print(f"[AUTOPLAY SEARCH ERROR] {type(exc).__name__}: {exc}")
+    try:
         from ClassyMusic.platforms.Youtube import _search_tracks
-        results = await asyncio.wait_for(_search_tracks(query, limit=limit), timeout=20)
-        return [
-            dict(t, duration_sec=parse_duration(t.get("duration_min")), channel=t.get("channel", ""))
-            for t in results if t.get("vidid") and t.get("title")
-        ]
-    except Exception as e:
-        print(f"[AUTOPLAY SEARCH ERROR] {type(e).__name__}: {e}")
+        results = await asyncio.wait_for(_search_tracks(query, limit=limit), timeout=15)
+        return [dict(t, duration_sec=parse_duration(t.get("duration_min")),
+                     channel=t.get("channel", "")) for t in results if t.get("vidid") and t.get("title")]
+    except Exception:
         return []
 
 
@@ -654,24 +653,27 @@ def _profile_queries(chat_id: int, seed_title: str) -> list:
 async def _build_pool(chat_id: int, seed_title: str, seed_vidid: str) -> list:
     anchors = _anchors.get(chat_id, [])
     anchor_ids = [a["vidid"] for a in anchors if a.get("vidid") and _YT_ID.match(str(a["vidid"]))]
-    ids = list(dict.fromkeys(v for v in [seed_vidid, anchor_ids[-1] if anchor_ids else None]
-                              if v and _YT_ID.match(str(v))))
-    queries = _profile_queries(chat_id, seed_title)
-    # Run relevant searches concurrently; a slow Mix must not block every source.
-    jobs = []
-    for vid in ids:
-        jobs.append(_mix(vid))
-    jobs.extend(_search(q) for q in queries)
-    results = await asyncio.gather(*jobs, return_exceptions=True)
+    main_id = anchor_ids[-1] if anchor_ids else seed_vidid   # latest song a HUMAN asked for
+
     raw = []
-    for index, result in enumerate(results):
-        if not isinstance(result, list):
-            continue
-        for pos, candidate in enumerate(result):
-            if index < len(ids):
-                candidate["mix_pos"] = pos
-            raw.append(candidate)
-    return rank_candidates(raw, chat_id)[:_POOL_SIZE]
+    if main_id:
+        for i, c in enumerate(await _mix(main_id)):
+            c["mix_pos"] = i
+            raw.append(c)
+
+    ranked = rank_candidates(raw, chat_id)
+    if len(ranked) < 3:
+        # second Mix: the last autoplayed song (still checked against the request's vibe)
+        if seed_vidid and seed_vidid != main_id:
+            raw.extend(await _mix(seed_vidid))
+            ranked = rank_candidates(raw, chat_id)
+    if len(ranked) < 3:
+        for q in _profile_queries(chat_id, seed_title):
+            raw.extend(await _search(q))
+            ranked = rank_candidates(raw, chat_id)
+            if len(ranked) >= 5:
+                break
+    return ranked[:_POOL_SIZE]
 
 
 # =========================================================
@@ -777,6 +779,6 @@ async def fetch_autoplay_track(chat_id: int, seed_title: str, seed_vidid: str = 
 # ===========================================================
 # ©️ 2026-27 All Rights Reserved by Beta Bots  😎
 #
-# 🧑‍💻 Developer : t.me/clone_MUSICrobot
-# 📢 Telegram channel : t.me/betabot_hub
+# 🧑‍💻 Developer : t.me/SUKOON_s
+# 📢 Telegram channel : t.me/BETABOT_HUB
 # ===========================================================
