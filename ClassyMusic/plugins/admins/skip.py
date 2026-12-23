@@ -2,6 +2,7 @@ from strings.cards import render_card
 from pyrogram import filters
 from pyrogram.types import Message
 
+from ClassyMusic import app
 from ClassyMusic.core.call import Classy
 from ClassyMusic.misc import db
 from ClassyMusic.utils.database import get_loop
