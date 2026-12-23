@@ -30,7 +30,6 @@ from typing import Optional
 
 import aiohttp
 import yt_dlp
-from py_yt import VideosSearch
 
 # =========================================================
 # CONFIG
@@ -612,19 +611,13 @@ async def _search(query: str, limit: int = 15) -> list:
     if not query:
         return []
     try:
-        data = await asyncio.wait_for(VideosSearch(query, limit=limit).next(), timeout=8)
-        results = data.get("result", []) if isinstance(data, dict) else []
-        candidates = [c for c in (_from_search_result(x) for x in results) if c]
-        if candidates:
-            return candidates
-    except Exception as exc:
-        print(f"[AUTOPLAY SEARCH ERROR] {type(exc).__name__}: {exc}")
-    try:
+        # Reuse the bot's working search; py_yt is not required by Heroku.
         from ClassyMusic.platforms.Youtube import _search_tracks
-        results = await asyncio.wait_for(_search_tracks(query, limit=limit), timeout=15)
+        results = await asyncio.wait_for(_search_tracks(query, limit=limit), timeout=20)
         return [dict(t, duration_sec=parse_duration(t.get("duration_min")),
                      channel=t.get("channel", "")) for t in results if t.get("vidid") and t.get("title")]
-    except Exception:
+    except Exception as exc:
+        print(f"[AUTOPLAY SEARCH ERROR] {type(exc).__name__}: {exc}")
         return []
 
 
