@@ -19,9 +19,9 @@ async def log_membership(message, action, label):
     handle = f"@{chat.username}" if chat.username else "Private"
     await send_log(
         app,
-        f"<blockquote><b>{action}</b></blockquote>\n"
-        f"<blockquote>{escape(chat.title or '')} · {handle}\n"
-        f"<code>{chat.id}</code>\n{label} · {actor}</blockquote>",
+        f"<b>{action}</b>\n"
+        f"{escape(chat.title or '')} · {handle}\n"
+        f"<code>{chat.id}</code>\n{label} · {actor}",
         reply_markup=keyboard,
     )
 

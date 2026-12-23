@@ -50,7 +50,7 @@ async def stream(
                 ) = await YouTube.details(search, False if spotify else True)
             except:
                 continue
-            if str(duration_min) == "None":
+            if not title or not vidid or duration_sec is None or str(duration_min) == "None":
                 continue
             if duration_sec > config.DURATION_LIMIT:
                 continue
@@ -78,8 +78,10 @@ async def stream(
                     file_path, direct = await YouTube.download(
                         vidid, mystic, video=status, videoid=True
                     )
-                except:
-                    raise AssistantErr(_["play_14"])
+                except Exception:
+                    continue
+                if not file_path:
+                    continue
                 await Classy.join_call(
                     chat_id,
                     original_chat_id,

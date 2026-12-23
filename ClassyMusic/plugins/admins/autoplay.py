@@ -12,9 +12,9 @@ from config import BANNED_USERS
 def get_panel(chat_id: int, enabled: bool):
     status = "🟢 Enabled" if enabled else "🔴 Disabled"
     caption = (
-        "<blockquote><b>♫ Autoplay</b></blockquote>\n"
-        f"<blockquote><b>Status</b> {status}\n"
-        "When the queue ends, I’ll play a similar song.</blockquote>"
+        "<b>♫ Autoplay</b>\n"
+        f"<b>Status</b> {status}\n"
+        "When the queue ends, I’ll play a similar song."
     )
     buttons = InlineKeyboardMarkup(
         [

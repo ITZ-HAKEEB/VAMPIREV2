@@ -158,45 +158,27 @@ async def del_back_playlist(client, CallbackQuery, _):
             _["admin_5"].format(mention), reply_markup=close_markup(_)
         )
         await CallbackQuery.message.delete()
-    elif command == "Skip" or command == "Replay":
-        check = db.get(chat_id)
-        if command == "Skip":
-            txt = f"➻ sᴛʀᴇᴀᴍ sᴋɪᴩᴩᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
-            popped = None
-            try:
-                popped = check.pop(0)
-                if popped:
-                    await auto_clean(popped)
-                if not check:
-                    await CallbackQuery.edit_message_text(
-                        f"➻ sᴛʀᴇᴀᴍ sᴋɪᴩᴩᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
-                    )
-                    await CallbackQuery.message.reply_text(
-                        text=render_card(_, "admin_6",
-                            mention, CallbackQuery.message.chat.title
-                        ),
-                        reply_markup=close_markup(_),
-                    )
-                    try:
-                        return await Classy.stop_stream(chat_id)
-                    except:
-                        return
-            except:
-                try:
-                    await CallbackQuery.edit_message_text(
-                        f"➻ sᴛʀᴇᴀᴍ sᴋɪᴩᴩᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
-                    )
-                    await CallbackQuery.message.reply_text(
-                        text=render_card(_, "admin_6",
-                            mention, CallbackQuery.message.chat.title
-                        ),
-                        reply_markup=close_markup(_),
-                    )
-                    return await Classy.stop_stream(chat_id)
-                except:
-                    return
+    elif command == "Skip":
+        await CallbackQuery.answer()
+        continued = await Classy.advance_stream(chat_id)
+        if continued is None:
+            return
+        try:
+            await CallbackQuery.edit_message_reply_markup(reply_markup=close_markup(_))
+        except Exception:
+            pass
+        if not continued:
+            await CallbackQuery.message.reply_text(
+                render_card(_, "admin_6", mention, CallbackQuery.message.chat.title),
+                reply_markup=close_markup(_),
+            )
         else:
-            txt = f"➻ sᴛʀᴇᴀᴍ ʀᴇ-ᴘʟᴀʏᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
+            await CallbackQuery.message.reply_text(f"♫ Track skipped by {mention}", reply_markup=close_markup(_))
+    elif command == "Replay":
+        check = db.get(chat_id)
+        if not check:
+            return await CallbackQuery.answer(_["queue_2"], show_alert=True)
+        txt = f"➻ sᴛʀᴇᴀᴍ ʀᴇ-ᴘʟᴀʏᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
         await CallbackQuery.answer()
         queued = check[0]["file"]
         title = (check[0]["title"]).title()
@@ -361,11 +343,12 @@ async def markup_timer():
                 playing = db.get(chat_id)
                 if not playing:
                     continue
-                duration_seconds = int(playing[0]["seconds"])
+                item = playing[0]
+                duration_seconds = int(item["seconds"])
                 if duration_seconds == 0:
                     continue
                 try:
-                    mystic = playing[0]["mystic"]
+                    mystic = item["mystic"]
                 except:
                     continue
                 try:
@@ -383,9 +366,11 @@ async def markup_timer():
                     buttons = stream_markup_timer(
                         _,
                         chat_id,
-                        seconds_to_min(playing[0]["played"]),
-                        playing[0]["dur"],
+                        seconds_to_min(item["played"]),
+                        item["dur"],
                     )
+                    if not db.get(chat_id) or db[chat_id][0] is not item:
+                        continue
                     await mystic.edit_reply_markup(
                         reply_markup=InlineKeyboardMarkup(buttons)
                     )

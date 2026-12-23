@@ -21,10 +21,10 @@ async def play_logs(message, streamtype):
     handle = f"@{chat.username}" if chat.username else "Private"
     await send_log(
         app,
-        f"<blockquote><b>♫ {app.mention} · Play Log</b></blockquote>\n"
-        f"<blockquote><b>Chat</b> · {escape(chat.title or '')} · {handle}\n"
+        f"<b>♫ {app.mention} · Play Log</b>\n"
+        f"<b>Chat</b> · {escape(chat.title or '')} · {handle}\n"
         f"<b>Chat ID</b> · <code>{chat.id}</code>\n"
         f"<b>Requested by</b> · {requester}\n"
         f"<b>Query</b> · {escape(query[:500])}\n"
-        f"<b>Source</b> · {escape(str(streamtype))}</blockquote>",
+        f"<b>Source</b> · {escape(str(streamtype))}",
     )

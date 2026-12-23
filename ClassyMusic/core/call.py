@@ -17,6 +17,7 @@ from ClassyMusic.utils.autoplay import fetch_autoplay_track, note_played, rememb
 from ClassyMusic.utils.database import (
     add_active_chat,
     is_autoplay_on,
+    is_active_chat,
     add_active_video_chat,
     get_lang,
     get_loop,
@@ -37,6 +38,7 @@ from strings import get_string
 
 autoend = {}
 counter = {}
+_transition_locks = {}
 
 
 async def _clear_(chat_id):
@@ -315,299 +317,196 @@ class Call:
             if users == 1:
                 autoend[chat_id] = datetime.now() + timedelta(minutes=1)
 
-    async def autoplay_start(self, chat_id, original_chat_id, seed_title, seed_vidid=None, client=None) -> bool:
-        """Queue is empty: pick a similar song (Mahi autoplay engine), download and play it."""
+    async def _show_now_playing(self, chat_id, item):
+        """Use the same interactive player for queued and autoplay tracks."""
+        original = item["chat_id"]
         try:
-            if seed_vidid:
-                remember_played(chat_id, seed_vidid)
-            track, file_path = None, None
-            for _attempt in range(3):
+            language = get_string(await get_lang(original))
+        except Exception:
+            language = get_string("en")
+        vidid = item["vidid"]
+        title = item["title"]
+        user = item["by"]
+        link = config.SUPPORT_CHAT
+        photo = config.STREAM_IMG_URL
+        if vidid == "telegram":
+            photo = config.TELEGRAM_VIDEO_URL if item["streamtype"] == "video" else config.TELEGRAM_AUDIO_URL
+        elif vidid == "soundcloud":
+            photo = config.SOUNCLOUD_IMG_URL
+        elif not item["file"].startswith("index_"):
+            link = f"https://t.me/{app.username}?start=info_{vidid}"
+            try:
+                photo = await get_thumb(vidid)
+            except Exception:
+                pass
+        caption = (
+            render_card(language, "stream_2", user)
+            if item["file"].startswith("index_")
+            else render_card(language, "stream_1", link, title[:60], item["dur"], user)
+        )
+        markup = InlineKeyboardMarkup(stream_markup(language, chat_id))
+        try:
+            run = await app.send_photo(original, photo=photo, caption=caption, reply_markup=markup)
+        except Exception:
+            try:
+                run = await app.send_message(original, caption, reply_markup=markup, disable_web_page_preview=True)
+            except Exception as exc:
+                LOGGER(__name__).warning(f"Player notification failed: {exc}")
+                return
+        item["mystic"] = run
+        item["markup"] = "stream"
+
+    async def _set_playing_state(self, chat_id, video):
+        await music_on(chat_id)
+        if video:
+            await add_active_video_chat(chat_id)
+        else:
+            await remove_active_video_chat(chat_id)
+
+    async def autoplay_start(self, chat_id, original_chat_id, seed_title, seed_vidid=None, client=None) -> bool:
+        """Try related, unplayed songs; leave queued user requests ahead of autoplay."""
+        queue = db.get(chat_id)
+        assistant = client or await group_assistant(self, chat_id)
+        if seed_vidid:
+            remember_played(chat_id, seed_vidid)
+        for _attempt in range(5):
+            if db.get(chat_id) is not queue or queue or not await is_active_chat(chat_id):
+                return False
+            if not await is_autoplay_on(chat_id):
+                return False
+            try:
                 candidate = await fetch_autoplay_track(chat_id, seed_title, seed_vidid)
                 if not candidate:
                     break
-                try:
-                    fp, _direct = await YouTube.download(
-                        candidate["vidid"], None, videoid=True, title=candidate.get("title")
-                    )
-                except Exception:
-                    fp = None
-                if fp:
-                    track, file_path = candidate, fp
-                    break
-                remember_played(chat_id, candidate["vidid"])
-            if not track:
-                return False
-
-            remember_played(chat_id, track["vidid"])
-            title = track["title"].title()
-            await put_queue(
-                chat_id,
-                original_chat_id,
-                file_path,
-                title,
-                track["duration_min"],
-                "Autoplay",
-                track["vidid"],
-                1,
-                "audio",
-                forceplay=True,
-            )
-            assistant = client or self.one
-            await assistant.play(
-                chat_id,
-                MediaStream(file_path, audio_parameters=AudioQuality.HIGH),
-            )
-            try:
-                language = get_string(await get_lang(original_chat_id))
-                await app.send_message(
-                    original_chat_id,
-                    render_card(
-                        language, "stream_1",
-                        f"https://t.me/{app.username}?start=info_{track['vidid']}",
-                        title, track["duration_min"], "Autoplay",
-                    ),
-                    disable_web_page_preview=True,
+                vidid = candidate["vidid"]
+                remember_played(chat_id, vidid)
+                file_path, _ = await YouTube.download(
+                    vidid, None, videoid=True, title=candidate.get("title")
                 )
+                if not file_path:
+                    continue
+                if db.get(chat_id) is not queue or queue or not await is_active_chat(chat_id):
+                    return False
+                if not await is_autoplay_on(chat_id):
+                    return False
+                await assistant.play(chat_id, MediaStream(file_path, audio_parameters=AudioQuality.HIGH))
+                if db.get(chat_id) is not queue:
+                    return False
+                await put_queue(
+                    chat_id, original_chat_id, file_path, candidate["title"],
+                    candidate["duration_min"], "Autoplay", vidid, 1, "audio", forceplay=True,
+                )
+                await self._set_playing_state(chat_id, False)
+                await self._show_now_playing(chat_id, db[chat_id][0])
+                return True
             except Exception as exc:
-                LOGGER(__name__).warning(f"Autoplay notification failed: {exc}")
-            return True
-        except Exception as e:
-            LOGGER(__name__).warning(f"Autoplay failed in {chat_id}: {e}")
-            return False
+                LOGGER(__name__).warning(f"Autoplay candidate failed in {chat_id}: {exc}")
+        return False
 
-    async def change_stream(self, client, chat_id):
-        check = db.get(chat_id)
-        popped = None
-        loop = await get_loop(chat_id)
-        try:
-            if loop == 0:
-                popped = check.pop(0)
-            else:
-                loop = loop - 1
-                await set_loop(chat_id, loop)
-            await auto_clean(popped)
-            if popped:
-                # Teach autoplay the chat's vibe from every track that played.
-                try:
-                    note_played(
-                        chat_id,
-                        popped.get("title"),
-                        popped.get("vidid"),
-                        str(popped.get("by") or ""),
-                        seconds=int(popped.get("seconds") or 0),
-                    )
-                except Exception:
-                    pass
+    async def change_stream(self, client, chat_id, skip_count=0):
+        """One transition for natural endings, /skip and the player Skip button."""
+        lock = _transition_locks.setdefault(chat_id, asyncio.Lock())
+        if lock.locked():
+            return None
+        async with lock:
+            check = db.get(chat_id)
             if not check:
-                if popped and await is_autoplay_on(chat_id):
-                    started = await self.autoplay_start(
-                        chat_id,
-                        popped.get("chat_id", chat_id),
-                        popped.get("title"),
-                        popped.get("vidid"),
-                        client=client,
-                    )
-                    if started:
-                        return
-                await _clear_(chat_id)
-                return await client.leave_call(chat_id)
-        except:
-            try:
-                await _clear_(chat_id)
-                return await client.leave_call(chat_id)
-            except:
-                return
-        else:
-            queued = check[0]["file"]
-            language = await get_lang(chat_id)
-            _ = get_string(language)
-            title = (check[0]["title"]).title()
-            user = check[0]["by"]
-            original_chat_id = check[0]["chat_id"]
-            streamtype = check[0]["streamtype"]
-            videoid = check[0]["vidid"]
-            db[chat_id][0]["played"] = 0
-            exis = (check[0]).get("old_dur")
-            if exis:
-                db[chat_id][0]["dur"] = exis
-                db[chat_id][0]["seconds"] = check[0]["old_second"]
-                db[chat_id][0]["speed_path"] = None
-                db[chat_id][0]["speed"] = 1.0
-            video = True if str(streamtype) == "video" else False
-            if "live_" in queued:
-                n, link = await YouTube.video(videoid, True)
-                if n == 0:
-                    return await app.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
-                if video:
-                    stream = MediaStream(
-                        link,
-                        audio_parameters=AudioQuality.HIGH,
-                        video_parameters=VideoQuality.SD_480p,
-                    )
-                else:
-                    stream = MediaStream(
-                        link,
-                        audio_parameters=AudioQuality.HIGH,
-                    )
-                try:
-                    await client.play(chat_id, stream)
-                except Exception:
-                    return await app.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
-                img = await get_thumb(videoid)
-                button = stream_markup(_, chat_id)
-                run = await app.send_photo(
-                    chat_id=original_chat_id,
-                    photo=img,
-                    caption=render_card(_, "stream_1",
-                        f"https://t.me/{app.username}?start=info_{videoid}",
-                        title[:23],
-                        check[0]["dur"],
-                        user,
-                    ),
-                    reply_markup=InlineKeyboardMarkup(button),
-                )
-                db[chat_id][0]["mystic"] = run
-                db[chat_id][0]["markup"] = "tg"
-            elif "vid_" in queued:
-                mystic = await app.send_message(original_chat_id, _["call_7"])
-                try:
-                    file_path, direct = await YouTube.download(
-                        videoid,
-                        mystic,
-                        videoid=True,
-                        video=True if str(streamtype) == "video" else False,
-                    )
-                except:
-                    return await mystic.edit_text(
-                        _["call_6"], disable_web_page_preview=True
-                    )
-                if video:
-                    stream = MediaStream(
-                        file_path,
-                        audio_parameters=AudioQuality.HIGH,
-                        video_parameters=VideoQuality.SD_480p,
-                    )
-                else:
-                    stream = MediaStream(
-                        file_path,
-                        audio_parameters=AudioQuality.HIGH,
-                    )
-                try:
-                    await client.play(chat_id, stream)
-                except:
-                    return await app.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
-                img = await get_thumb(videoid)
-                button = stream_markup(_, chat_id)
-                await mystic.delete()
-                run = await app.send_photo(
-                    chat_id=original_chat_id,
-                    photo=img,
-                    caption=render_card(_, "stream_1",
-                        f"https://t.me/{app.username}?start=info_{videoid}",
-                        title[:23],
-                        check[0]["dur"],
-                        user,
-                    ),
-                    reply_markup=InlineKeyboardMarkup(button),
-                )
-                db[chat_id][0]["mystic"] = run
-                db[chat_id][0]["markup"] = "stream"
-            elif "index_" in queued:
-                stream = (
-                    MediaStream(
-                        videoid,
-                        audio_parameters=AudioQuality.HIGH,
-                        video_parameters=VideoQuality.SD_480p,
-                    )
-                    if str(streamtype) == "video"
-                    else MediaStream(videoid, audio_parameters=AudioQuality.HIGH)
-                )
-                try:
-                    await client.play(chat_id, stream)
-                except:
-                    return await app.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
-                button = stream_markup(_, chat_id)
-                run = await app.send_photo(
-                    chat_id=original_chat_id,
-                    photo=config.STREAM_IMG_URL,
-                    caption=render_card(_, "stream_2", user),
-                    reply_markup=InlineKeyboardMarkup(button),
-                )
-                db[chat_id][0]["mystic"] = run
-                db[chat_id][0]["markup"] = "tg"
+                return False
+            seed = None
+            loop = await get_loop(chat_id)
+            if skip_count:
+                await set_loop(chat_id, 0)
+                count = min(skip_count, len(check))
+            elif loop:
+                await set_loop(chat_id, loop - 1)
+                count = 0
             else:
-                if video:
-                    stream = MediaStream(
-                        queued,
-                        audio_parameters=AudioQuality.HIGH,
-                        video_parameters=VideoQuality.SD_480p,
-                    )
-                else:
-                    stream = MediaStream(
-                        queued,
-                        audio_parameters=AudioQuality.HIGH,
-                    )
+                count = 1
+            for _ in range(count):
+                seed = check.pop(0)
                 try:
+                    note_played(chat_id, seed.get("title"), seed.get("vidid"),
+                                str(seed.get("by") or ""), seconds=int(seed.get("seconds") or 0))
+                except Exception as exc:
+                    LOGGER(__name__).warning(f"Autoplay history update failed: {exc}")
+                await auto_clean(seed)
+
+            while db.get(chat_id) is check:
+                if not check:
+                    if seed and await is_autoplay_on(chat_id):
+                        if await self.autoplay_start(
+                            chat_id, seed.get("chat_id", chat_id), seed.get("title"),
+                            seed.get("vidid"), client=client,
+                        ):
+                            return True
+                        if check:
+                            continue
+                    if db.get(chat_id) is check:
+                        await _clear_(chat_id)
+                        try:
+                            await client.leave_call(chat_id)
+                        except Exception:
+                            pass
+                    return False
+
+                item = check[0]
+                queued = item["file"]
+                video = item["streamtype"] == "video"
+                try:
+                    item["played"] = 0
+                    if item.get("old_dur"):
+                        item.update(dur=item["old_dur"], seconds=item["old_second"],
+                                    speed_path=None, speed=1.0)
+                    path = queued
+                    if queued.startswith("live_"):
+                        ok, path = await YouTube.video(item["vidid"], True)
+                        if not ok:
+                            raise RuntimeError("Live stream unavailable")
+                    elif queued.startswith("vid_"):
+                        path, _ = await YouTube.download(
+                            item["vidid"], None, videoid=True, video=video, title=item["title"],
+                        )
+                        if not path:
+                            raise RuntimeError("Track download failed")
+                    elif queued.startswith("index_"):
+                        path = item["vidid"]
+                    if not path:
+                        raise RuntimeError("Empty media path")
+                    if db.get(chat_id) is not check or not check or check[0] is not item:
+                        return False
+                    stream = (
+                        MediaStream(path, audio_parameters=AudioQuality.HIGH, video_parameters=VideoQuality.SD_480p)
+                        if video else MediaStream(path, audio_parameters=AudioQuality.HIGH)
+                    )
                     await client.play(chat_id, stream)
-                except:
-                    return await app.send_message(
-                        original_chat_id,
-                        text=_["call_6"],
-                    )
-                if videoid == "telegram":
-                    button = stream_markup(_, chat_id)
-                    run = await app.send_photo(
-                        chat_id=original_chat_id,
-                        photo=config.TELEGRAM_AUDIO_URL
-                        if str(streamtype) == "audio"
-                        else config.TELEGRAM_VIDEO_URL,
-                        caption=render_card(_, "stream_1",
-                            config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
-                        ),
-                        reply_markup=InlineKeyboardMarkup(button),
-                    )
-                    db[chat_id][0]["mystic"] = run
-                    db[chat_id][0]["markup"] = "tg"
-                elif videoid == "soundcloud":
-                    button = stream_markup(_, chat_id)
-                    run = await app.send_photo(
-                        chat_id=original_chat_id,
-                        photo=config.SOUNCLOUD_IMG_URL,
-                        caption=render_card(_, "stream_1",
-                            config.SUPPORT_CHAT, title[:23], check[0]["dur"], user
-                        ),
-                        reply_markup=InlineKeyboardMarkup(button),
-                    )
-                    db[chat_id][0]["mystic"] = run
-                    db[chat_id][0]["markup"] = "tg"
-                else:
-                    img = await get_thumb(videoid)
-                    button = stream_markup(_, chat_id)
-                    run = await app.send_photo(
-                        chat_id=original_chat_id,
-                        photo=img,
-                        caption=render_card(_, "stream_1",
-                            f"https://t.me/{app.username}?start=info_{videoid}",
-                            title[:23],
-                            check[0]["dur"],
-                            user,
-                        ),
-                        reply_markup=InlineKeyboardMarkup(button),
-                    )
-                    db[chat_id][0]["mystic"] = run
-                    db[chat_id][0]["markup"] = "stream"
+                    if db.get(chat_id) is not check or not check or check[0] is not item:
+                        return False
+                    if queued.startswith("vid_"):
+                        try:
+                            config.autoclean.remove(queued)
+                        except ValueError:
+                            pass
+                        config.autoclean.append(path)
+                        item["file"] = path
+                    await self._set_playing_state(chat_id, video)
+                except Exception as exc:
+                    LOGGER(__name__).warning(f"Skipping unavailable track {item.get('vidid')}: {exc}")
+                    if db.get(chat_id) is not check or not check or check[0] is not item:
+                        return False
+                    seed = check.pop(0)
+                    remember_played(chat_id, seed.get("vidid"))
+                    await auto_clean(seed)
+                    continue
+                try:
+                    await self._show_now_playing(chat_id, item)
+                except Exception as exc:
+                    LOGGER(__name__).warning(f"Player card failed: {exc}")
+                return True
+        return False
+
+    async def advance_stream(self, chat_id, count=1):
+        assistant = await group_assistant(self, chat_id)
+        return await self.change_stream(assistant, chat_id, skip_count=count)
 
     async def ping(self):
         pings = []
@@ -662,6 +561,11 @@ class Call:
                         if "KICKED" in status or "LEFT" in status or "CLOSED" in status:
                             await self.stop_stream(c_id)
                     elif "StreamEnd" in t_name or "StreamAudioEnded" in t_name or "StreamVideoEnded" in t_name:
+                        # Video and audio can each emit an end event. Music advances on audio only.
+                        stream_type = getattr(update, "stream_type", None)
+                        kind = str(getattr(stream_type, "name", stream_type)).upper()
+                        if "VIDEO" in kind or "VIDEO" in t_name.upper():
+                            return
                         await self.change_stream(c, c_id)
                 except Exception as exc:
                     LOGGER(__name__).warning(f"PyTgCalls update handler error: {exc}")

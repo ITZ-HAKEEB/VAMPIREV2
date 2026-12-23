@@ -65,7 +65,7 @@ async def auto_end():
                 try:
                     await app.send_message(
                         chat_id,
-                        "<blockquote><b>▣ Stream Ended</b></blockquote>\n<blockquote>I left the voice chat because no one was listening.</blockquote>",
+                        "<b>▣ Stream Ended</b>\nI left the voice chat because no one was listening.",
                     )
                 except:
                     continue

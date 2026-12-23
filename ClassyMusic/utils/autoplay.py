@@ -309,7 +309,7 @@ def note_played(chat_id: int, title: str, vidid: str = None, by: str = "",
         if len(titles) > _TITLE_HISTORY_LIMIT:
             del titles[: len(titles) - _TITLE_HISTORY_LIMIT]
 
-    if AUTOPLAY_MARK in (by or ""):
+    if AUTOPLAY_MARK in (by or "") or (by or "").casefold() == "autoplay":
         _last_auto[chat_id] = key
         return
     # A human asked for this -> it shapes the vibe.
@@ -463,15 +463,6 @@ def weighted_pick(items: list) -> Optional[dict]:
 # =========================================================
 # CANDIDATE SOURCES (network)
 # =========================================================
-def _cookie_file():
-    folder = os.path.join(os.getcwd(), "ClassyMusic", "assets")
-    try:
-        files = [f for f in os.listdir(folder) if f.endswith(".txt")]
-    except OSError:
-        return None
-    return os.path.join(folder, random.choice(files)) if files else None
-
-
 def _fetch_mix_sync(video_id: str, limit: int = 25) -> list:
     opts = {
         "quiet": True,
@@ -480,9 +471,6 @@ def _fetch_mix_sync(video_id: str, limit: int = 25) -> list:
         "playlistend": limit,
         "no_warnings": True,
     }
-    cookie = _cookie_file()
-    if cookie:
-        opts["cookiefile"] = cookie
     url = f"https://www.youtube.com/watch?v={video_id}&list=RD{video_id}"
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
@@ -550,7 +538,7 @@ def _dig(node, *path):
 
 
 def _innertube_duration(v: dict) -> int:
-    txt = _dig(v, "lengthText", "simpleText")
+    txt = _dig(v, "lengthText", "simpleText") or _dig(v, "lengthText", "runs", 0, "text")
     if txt:
         return parse_duration(txt)
     label = _dig(v, "lengthText", "accessibility", "accessibilityData", "label") or ""
@@ -559,7 +547,7 @@ def _innertube_duration(v: dict) -> int:
 
 
 def _from_innertube_entry(item: dict) -> Optional[dict]:
-    v = (item or {}).get("playlistPanelVideoRenderer")
+    v = (item or {}).get("playlistPanelVideoRenderer") or (item or {}).get("compactVideoRenderer")
     if not v:
         return None
     vid = v.get("videoId")
@@ -588,6 +576,19 @@ async def _mix_innertube(video_id: str) -> list:
             data = await resp.json(content_type=None)
     items = _dig(data, "contents", "twoColumnWatchNextResults", "playlist",
                  "playlist", "contents") or []
+    # YouTube often returns recommendations instead of a Mix playlist.
+    def walk(node):
+        if isinstance(node, dict):
+            if "compactVideoRenderer" in node or "playlistPanelVideoRenderer" in node:
+                yield node
+            else:
+                for value in node.values():
+                    yield from walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                yield from walk(value)
+    recommendations = _dig(data, "contents", "twoColumnWatchNextResults", "secondaryResults") or {}
+    items = list(items) + list(walk(recommendations))
     return [c for c in (_from_innertube_entry(i) for i in items) if c]
 
 
@@ -597,7 +598,7 @@ async def _mix(video_id: str) -> list:
     # 1) fast InnerTube call (~1s, no cookies needed)
     try:
         fast = await _mix_innertube(video_id)
-        if len(fast) >= 3:
+        if fast:
             return fast
     except Exception as e:
         print(f"[AUTOPLAY INNERTUBE ERROR] {type(e).__name__}: {e}")
@@ -605,7 +606,7 @@ async def _mix(video_id: str) -> list:
     loop = asyncio.get_running_loop()
     try:
         entries = await asyncio.wait_for(
-            loop.run_in_executor(None, _fetch_mix_sync, video_id, 25), timeout=45
+            loop.run_in_executor(None, _fetch_mix_sync, video_id, 25), timeout=15
         )
     except Exception as e:
         print(f"[AUTOPLAY MIX ERROR] {type(e).__name__}: {e}")
@@ -617,12 +618,15 @@ async def _search(query: str, limit: int = 15) -> list:
     if not query:
         return []
     try:
-        data = await asyncio.wait_for(VideosSearch(query, limit=limit).next(), timeout=25)
+        from ClassyMusic.platforms.Youtube import _search_tracks
+        results = await asyncio.wait_for(_search_tracks(query, limit=limit), timeout=20)
+        return [
+            dict(t, duration_sec=parse_duration(t.get("duration_min")), channel=t.get("channel", ""))
+            for t in results if t.get("vidid") and t.get("title")
+        ]
     except Exception as e:
         print(f"[AUTOPLAY SEARCH ERROR] {type(e).__name__}: {e}")
         return []
-    results = data.get("result", []) if isinstance(data, dict) else []
-    return [c for c in (_from_search_result(x) for x in results) if c]
 
 
 def _profile_queries(chat_id: int, seed_title: str) -> list:
@@ -650,33 +654,24 @@ def _profile_queries(chat_id: int, seed_title: str) -> list:
 async def _build_pool(chat_id: int, seed_title: str, seed_vidid: str) -> list:
     anchors = _anchors.get(chat_id, [])
     anchor_ids = [a["vidid"] for a in anchors if a.get("vidid") and _YT_ID.match(str(a["vidid"]))]
-    main_id = anchor_ids[-1] if anchor_ids else seed_vidid   # latest song a HUMAN asked for
-
+    ids = list(dict.fromkeys(v for v in [seed_vidid, anchor_ids[-1] if anchor_ids else None]
+                              if v and _YT_ID.match(str(v))))
+    queries = _profile_queries(chat_id, seed_title)
+    # Run relevant searches concurrently; a slow Mix must not block every source.
+    jobs = []
+    for vid in ids:
+        jobs.append(_mix(vid))
+    jobs.extend(_search(q) for q in queries)
+    results = await asyncio.gather(*jobs, return_exceptions=True)
     raw = []
-    if main_id:
-        for i, c in enumerate(await _mix(main_id)):
-            c["mix_pos"] = i
-            raw.append(c)
-
-    ranked = rank_candidates(raw, chat_id)
-    if len(ranked) < 3:
-        # second Mix: the last autoplayed song (still checked against the request's vibe)
-        if seed_vidid and seed_vidid != main_id:
-            raw.extend(await _mix(seed_vidid))
-            ranked = rank_candidates(raw, chat_id)
-    if len(ranked) < 3:
-        for q in _profile_queries(chat_id, seed_title):
-            raw.extend(await _search(q))
-            ranked = rank_candidates(raw, chat_id)
-            if len(ranked) >= 5:
-                break
-    if not ranked:
-        for fallback_q in ("latest bollywood hit songs", "hindi romantic songs", "popular music hits"):
-            raw.extend(await _search(fallback_q))
-            ranked = rank_candidates(raw, chat_id)
-            if ranked:
-                break
-    return ranked[:_POOL_SIZE]
+    for index, result in enumerate(results):
+        if not isinstance(result, list):
+            continue
+        for pos, candidate in enumerate(result):
+            if index < len(ids):
+                candidate["mix_pos"] = pos
+            raw.append(candidate)
+    return rank_candidates(raw, chat_id)[:_POOL_SIZE]
 
 
 # =========================================================
@@ -762,7 +757,7 @@ async def fetch_autoplay_track(chat_id: int, seed_title: str, seed_vidid: str = 
     items = [i for i in (state["items"] if fresh else []) if i["vidid"] not in played]
 
     # Refill when low; the cached pool makes the next song start much faster.
-    if len(items) < 2:
+    if not items:
         new_items = await _build_pool(chat_id, seed_title, seed_vidid)
         known = {i["vidid"] for i in items}
         items += [i for i in new_items if i["vidid"] not in known]

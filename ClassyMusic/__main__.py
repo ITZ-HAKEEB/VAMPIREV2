@@ -44,10 +44,10 @@ async def init():
     await Classy.decorators()
     await send_log(
         app,
-        f"<blockquote><b>♫ Classy X Music is online</b></blockquote>\n"
-        f"<blockquote>{app.mention} · @{app.username}\n"
+        f"<b>♫ Classy X Music is online</b>\n"
+        f"{app.mention} · @{app.username}\n"
         f"Bot ID · <code>{app.id}</code>\n"
-        f"Assistants started · {len(assistants)}</blockquote>",
+        f"Assistants started · {len(assistants)}",
     )
     LOGGER("ClassyMusic").info(
         "Classy Music started successfully."
