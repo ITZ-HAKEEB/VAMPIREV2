@@ -1,6 +1,6 @@
-"""ClassyMusic's Roohi-style text, without random colors or premium-only buttons."""
+"""ClassyMusic's styled text, without random colors or premium-only buttons."""
 from pyrogram.types import InlineKeyboardButton
-from roohifont import fancy
+from strings.cards import fancy
 
 
 def button(text, *args, **kwargs):

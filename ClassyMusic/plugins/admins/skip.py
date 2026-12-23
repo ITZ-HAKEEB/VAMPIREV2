@@ -1,5 +1,5 @@
 from strings.cards import render_card
-from roohifont import fancy
+from strings.cards import fancy
 from pyrogram import filters
 from pyrogram.types import Message
 

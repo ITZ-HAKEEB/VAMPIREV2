@@ -34,7 +34,7 @@ for filename in os.listdir(r"./strings/langs/"):
         exit()
 
 # Keep the existing translations and callbacks; style displayed strings only.
-from roohifont import fancy
+from strings.cards import fancy
 
 for lang in languages.values():
     for key, value in list(lang.items()):

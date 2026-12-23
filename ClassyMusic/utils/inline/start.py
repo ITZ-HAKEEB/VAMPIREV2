@@ -1,5 +1,5 @@
 from ClassyMusic.utils.ui import button as InlineKeyboardButton
-from roohifont import fancy, start_caption
+from strings.cards import fancy, start_caption
 
 import config
 from ClassyMusic import app

@@ -1,7 +1,7 @@
 from strings.cards import render_card
 import asyncio
 import random
-from roohifont import fancy
+from strings.cards import fancy
 
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup

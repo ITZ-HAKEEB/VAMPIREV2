@@ -3,7 +3,7 @@ from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import MessageNotModified
 from pyrogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 from ClassyMusic.utils.ui import button as InlineKeyboardButton
-from roohifont import fancy
+from strings.cards import fancy
 
 from ClassyMusic import app
 from ClassyMusic.utils.database import autoplay_off, autoplay_on, is_autoplay_on

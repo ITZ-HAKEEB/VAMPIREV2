@@ -1,5 +1,5 @@
 from strings.cards import render_card
-from roohifont import fancy
+from strings.cards import fancy
 import asyncio
 import os
 from datetime import datetime, timedelta

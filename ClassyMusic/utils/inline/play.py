@@ -1,5 +1,5 @@
 from ClassyMusic.utils.ui import button as InlineKeyboardButton
-from roohifont import _fmt, _to_sec
+from strings.cards import _fmt, _to_sec
 from ClassyMusic.utils.formatters import time_to_seconds
 from ClassyMusic import app
 
