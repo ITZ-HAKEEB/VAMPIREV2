@@ -24,7 +24,6 @@ from ClassyMusic.utils.database import (
 from ClassyMusic.utils.decorators.language import languageCB
 from ClassyMusic.utils.formatters import seconds_to_min
 from ClassyMusic.utils.inline import close_markup, stream_markup, stream_markup_timer, speed_markup
-from ClassyMusic.utils.inline.play import MORE_OPEN
 from ClassyMusic.utils.stream.autoclear import auto_clean
 from ClassyMusic.utils.thumbnails import get_thumb
 import config
@@ -143,18 +142,6 @@ async def del_back_playlist(client, CallbackQuery, _):
                         return await CallbackQuery.answer(
                             _["admin_14"], show_alert=True
                         )
-    if command in ("More", "Back"):
-        key = (CallbackQuery.message.chat.id, CallbackQuery.message.id)
-        if command == "More":
-            if len(MORE_OPEN) > 2000:
-                MORE_OPEN.clear()
-            MORE_OPEN.add(key)
-        else:
-            MORE_OPEN.discard(key)
-        await CallbackQuery.answer()
-        return await CallbackQuery.edit_message_reply_markup(
-            reply_markup=InlineKeyboardMarkup(stream_markup_timer(_, chat_id, more=command == "More"))
-        )
     if command in ("SeekBack", "SeekForward"):
         playing = db.get(chat_id)
         if not playing or not playing[0].get("seconds"):
@@ -427,7 +414,6 @@ async def markup_timer():
                         chat_id,
                         seconds_to_min(item["played"]),
                         item["dur"],
-                        more=(mystic.chat.id, mystic.id) in MORE_OPEN,
                     )
                     if not db.get(chat_id) or db[chat_id][0] is not item:
                         continue
