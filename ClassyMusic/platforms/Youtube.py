@@ -5,7 +5,6 @@ import logging
 import os
 import random
 import re
-from pathlib import Path
 from typing import Union
 
 import aiohttp
@@ -22,20 +21,15 @@ except ImportError:
 DOWNLOAD_DIR = "downloads"
 LOGGER = logging.getLogger("ClassyMusic")
 
-# 1. Shruti API (2 keys raced in parallel)
-SHRUTI_API_URL = (os.getenv("SHRUTI_API_URL") or "https://api.shrutibots.in").rstrip("/")
-_DEFAULT_SHRUTI_KEYS = ""
+# 1. Shruti API
+SHRUTI_API_URL = "https://api.shrutibots.in"
 SHRUTI_API_KEYS = [
     k.strip()
-    for k in (os.getenv("SHRUTI_API_KEYS") or _DEFAULT_SHRUTI_KEYS).split(",")
+    for k in (os.getenv("SHRUTI_API_KEY") or os.getenv("SHRUTI_API_KEYS") or "").split(",")
     if k.strip()
 ]
 
-# 2. Ritesh API (raced in parallel with Shruti)
-RITESH_API_URL = os.environ.get("RITESH_API_URL", "https://yt.riteshyt.in").rstrip("/")
-RITESH_API_KEY = os.getenv("RITESH_API_KEY", "")
-
-# 3. JioSaavn API (Strict-matched 320kbps fallback for audio)
+# 2. JioSaavn API (Strict-matched 320kbps fallback for audio)
 JIOSAAVN_API_URL = os.environ.get("JIOSAAVN_API_URL", "https://zwave-api.vercel.app").rstrip("/")
 
 _YT_API_KEY = os.getenv("YT_API_KEY", "")
@@ -89,20 +83,8 @@ async def _async_run(func, *args, **kwargs):
     return await loop.run_in_executor(None, lambda: func(*args, **kwargs))
 
 
-def _find_cookie_file() -> str | None:
-    for folder in (Path("ClassyMusic/assets"), Path("cookies")):
-        if folder.is_dir():
-            txts = [p for p in folder.iterdir() if p.is_file() and p.suffix == ".txt"]
-            if txts:
-                return str(random.choice(txts))
-    if Path("cookies.txt").is_file():
-        return "cookies.txt"
-    return None
-
-
 def _base_ydl_opts(
     player_clients: list[str] | None = None,
-    use_cookies: bool = False,
     force_ipv4: bool = True,
 ) -> dict:
     opts = {
@@ -119,10 +101,6 @@ def _base_ydl_opts(
     }
     if force_ipv4:
         opts["source_address"] = "0.0.0.0"
-    if use_cookies:
-        cf = _find_cookie_file()
-        if cf:
-            opts["cookiefile"] = cf
     if player_clients:
         opts["extractor_args"] = {"youtube": {"player_client": player_clients}}
     return opts
@@ -251,7 +229,7 @@ async def _search_tracks(query: str, limit: int = 1) -> list[dict]:
     return []
 
 
-# ----------------- FAST DOWNLOADERS (Shruti + Ritesh Race -> JioSaavn 320kbps -> yt-dlp) -----------------
+# ----------------- FAST DOWNLOADERS (Shruti -> JioSaavn 320kbps -> yt-dlp) -----------------
 async def _stream_or_json_download(url: str, params: dict, file_path: str, timeout_sec: int = 25) -> bool:
     session = await _get_session()
     timeout = aiohttp.ClientTimeout(total=timeout_sec, connect=6)
@@ -312,46 +290,20 @@ async def _shruti_single_try(video_id: str, dl_kind: str, key: str, idx: int, ti
     if os.path.exists(file_path) and os.path.getsize(file_path) > 50000:
         return file_path
 
-    for params in (
-        {"url": video_id, "type": dl_kind, "api_key": key},
-        {"query": video_id, "dl_type": dl_kind, "quality": 720, "api_key": key},
-    ):
-        ok = await _stream_or_json_download(f"{SHRUTI_API_URL}/download", params, file_path, timeout_sec=30)
-        if ok:
-            LOGGER.info(f"SUCCESS: '{title or video_id}' via Shruti key#{idx + 1}!")
-            return file_path
-    return None
-
-
-async def _ritesh_single_try(video_id: str, dl_kind: str, title: str | None) -> str | None:
-    if not RITESH_API_URL or not RITESH_API_KEY:
-        return None
-    ext = "mp4" if dl_kind == "video" else "mp3"
-    file_path = os.path.join(DOWNLOAD_DIR, f"rit_{video_id}.{ext}")
-    if os.path.exists(file_path) and os.path.getsize(file_path) > 50000:
-        return file_path
-
-    params = {
-        "query": video_id,
-        "dl_type": dl_kind,
-        "quality": 720,
-        "api_key": RITESH_API_KEY,
-    }
-    ok = await _stream_or_json_download(f"{RITESH_API_URL}/download", params, file_path, timeout_sec=30)
+    params = {"url": video_id, "type": dl_kind, "api_key": key}
+    ok = await _stream_or_json_download(f"{SHRUTI_API_URL}/download", params, file_path, timeout_sec=300)
     if ok:
-        LOGGER.info(f"SUCCESS: '{title or video_id}' via Ritesh API!")
+        LOGGER.info(f"SUCCESS: '{title or video_id}' via Shruti key#{idx + 1}!")
         return file_path
     return None
 
 
-async def _race_shruti_and_ritesh(video_id: str, dl_kind: str, title: str | None) -> str | None:
+async def _race_shruti(video_id: str, dl_kind: str, title: str | None) -> str | None:
     os.makedirs(DOWNLOAD_DIR, exist_ok=True)
     tasks: list[asyncio.Task] = []
     if SHRUTI_API_URL and SHRUTI_API_KEYS:
         for idx, key in enumerate(SHRUTI_API_KEYS):
             tasks.append(asyncio.create_task(_shruti_single_try(video_id, dl_kind, key, idx, title)))
-    if RITESH_API_URL and RITESH_API_KEY:
-        tasks.append(asyncio.create_task(_ritesh_single_try(video_id, dl_kind, title)))
 
     if not tasks:
         return None
@@ -500,20 +452,15 @@ def _ytdlp_sync_download(video_id: str, download_type: str) -> tuple[str | None,
         fmt = "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best[height<=720]/best"
     target_url = f"https://www.youtube.com/watch?v={video_id}"
 
-    has_cookie = bool(_find_cookie_file())
-    strategies: list[tuple[list[str] | None, bool, bool]] = []
-    if has_cookie:
-        strategies.append((["web", "mweb"], True, True))
-        strategies.append((None, True, True))
-    strategies.extend([
-        (["android_vr", "tv_embedded"], False, True),
-        (["android", "ios"], False, True),
-        (None, False, True),
-    ])
+    strategies = [
+        ["android_vr", "tv_embedded"],
+        ["android", "ios"],
+        None,
+    ]
 
-    for clients, use_cookies, force_ipv4 in strategies:
+    for clients in strategies:
         opts = {
-            **_base_ydl_opts(clients, use_cookies=use_cookies, force_ipv4=force_ipv4),
+            **_base_ydl_opts(clients),
             "format": fmt,
             "outtmpl": base + ".%(ext)s",
         }
@@ -552,14 +499,14 @@ async def _download_chain(video_id: str, kind: str, title: str = None) -> str | 
         except Exception:
             pass
 
-    # 2. Race Shruti (both keys) + Ritesh API in parallel (exact YouTube track, fastest wins)
-    path = await _race_shruti_and_ritesh(video_id, kind, title)
+    # 1. Shruti API (exact YouTube track)
+    path = await _race_shruti(video_id, kind, title)
 
-    # 3. Strict-matched JioSaavn 320kbps fallback for audio
+    # 2. Strict-matched JioSaavn 320kbps fallback for audio
     if not path and kind == "audio":
         path = await jiosaavn_download(title, video_id)
 
-    # 4. Final yt-dlp fallback
+    # 3. Final yt-dlp fallback
     if not path:
         path = await ytdlp_download(video_id, kind, title)
 
