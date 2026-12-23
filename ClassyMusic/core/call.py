@@ -32,6 +32,7 @@ from ClassyMusic.utils.database import (
 from ClassyMusic.utils.exceptions import AssistantErr
 from ClassyMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
 from ClassyMusic.utils.inline.play import stream_markup
+from ClassyMusic.utils.logger import autoplay_logs
 from ClassyMusic.utils.stream.autoclear import auto_clean, delete_player_card
 from ClassyMusic.utils.stream.queue import put_queue
 from ClassyMusic.utils.thumbnails import get_thumb
@@ -377,6 +378,15 @@ class Call:
         else:
             await remove_active_video_chat(chat_id)
 
+    async def _log_autoplay(self, chat_id, title, duration):
+        """Send the existing autoplay log without interrupting playback."""
+        try:
+            await asyncio.wait_for(
+                autoplay_logs(chat_id, title, duration), timeout=20
+            )
+        except Exception as exc:
+            LOGGER(__name__).warning(f"Autoplay log failed in {chat_id}: {exc}")
+
     async def autoplay_start(self, chat_id, original_chat_id, seed_title, seed_vidid=None, client=None) -> bool:
         """Try related, unplayed songs; leave queued user requests ahead of autoplay."""
         queue = db.get(chat_id)
@@ -413,6 +423,9 @@ class Call:
                 db[chat_id][0]["thumbnail"] = candidate.get("thumb")
                 await self._set_playing_state(chat_id, False)
                 asyncio.create_task(self._show_now_playing(chat_id, db[chat_id][0]))
+                asyncio.create_task(self._log_autoplay(
+                    original_chat_id, candidate["title"], candidate["duration_min"]
+                ))
                 return True
             except Exception as exc:
                 LOGGER(__name__).warning(f"Autoplay candidate failed in {chat_id}: {exc}")
