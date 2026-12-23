@@ -71,8 +71,6 @@ def stream_markup_timer(_, chat_id, played=None, dur=None):
 
 def stream_markup(_, chat_id):
     return stream_markup_timer(_, chat_id)
-
-
 def playlist_markup(_, videoid, user_id, ptype, channel, fplay):
     buttons = [
         [
@@ -137,4 +135,8 @@ def slider_markup(_, videoid, user_id, query, query_type, channel, fplay):
             ),
             InlineKeyboardButton(
                 text="▷",
-                callback_data=f"slider F|{query_type}|{
+                callback_data=f"slider F|{query_type}|{query}|{user_id}|{channel}|{fplay}",
+            ),
+        ],
+    ]
+    return buttons
