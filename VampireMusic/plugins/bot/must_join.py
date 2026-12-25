@@ -21,7 +21,16 @@ JOIN_CHANNEL_URL = getattr(config, "SUPPORT_CHANNEL", "https://t.me/JERRY_UPDATE
 
 
 def _is_member(member):
-    return member.status not in (ChatMemberStatus.LEFT, ChatMemberStatus.BANNED)
+    if member.status in (
+        ChatMemberStatus.OWNER,
+        ChatMemberStatus.ADMINISTRATOR,
+        ChatMemberStatus.MEMBER,
+    ):
+        return True
+    return (
+        member.status == ChatMemberStatus.RESTRICTED
+        and bool(getattr(member, "is_member", False))
+    )
 
 
 async def check_membership(client, user_id: int) -> bool:
@@ -91,7 +100,10 @@ async def must_join_guard(client, message):
 async def must_join_verify(client, query):
     try:
         if await check_membership(client, query.from_user.id):
-            await query.answer("Verified! You can use Vampire Music now. ✅", show_alert=True)
+            await query.answer(
+                "Verified! Now send /start again to use Vampire Music. ✅",
+                show_alert=True,
+            )
             try:
                 await query.message.delete()
             except Exception:
