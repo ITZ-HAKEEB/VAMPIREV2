@@ -5,7 +5,7 @@
 
 import logging
 
-from pyrogram import filters
+from pyrogram import StopPropagation, filters
 from pyrogram.enums import ChatMemberStatus, ParseMode
 from pyrogram.errors import ChatAdminRequired, UserNotParticipant
 from pyrogram.types import InlineKeyboardMarkup
@@ -82,6 +82,8 @@ async def must_join_guard(client, message):
             return
         await _send_join_prompt(message)
         await message.stop_propagation()
+    except StopPropagation:
+        raise
     except ChatAdminRequired:
         LOGGER.exception(
             "Must-join check cannot run: add the bot as an administrator in %s",
