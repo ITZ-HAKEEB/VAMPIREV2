@@ -1,6 +1,6 @@
 from typing import Union
 
-from ClassyMusic.utils.ui import button as InlineKeyboardButton
+from VampireMusic.utils.ui import button as InlineKeyboardButton
 
 
 def setting_markup(_):

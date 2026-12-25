@@ -1,9 +1,9 @@
 
 from html import escape
 
-from ClassyMusic import app
-from ClassyMusic.core.log_group import send_log
-from ClassyMusic.utils.database import is_on_off
+from VampireMusic import app
+from VampireMusic.core.log_group import send_log
+from VampireMusic.utils.database import is_on_off
 from config import LOGGER_ID
 
 

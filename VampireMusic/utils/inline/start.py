@@ -1,8 +1,8 @@
-from ClassyMusic.utils.ui import button as InlineKeyboardButton
+from VampireMusic.utils.ui import button as InlineKeyboardButton
 from strings.cards import fancy, start_caption
 
 import config
-from ClassyMusic import app
+from VampireMusic import app
 
 
 def start_panel(_):
@@ -32,8 +32,8 @@ def private_caption(strings, user, bot):
 
     import psutil
 
-    from ClassyMusic.misc import _boot_
-    from ClassyMusic.utils.formatters import get_readable_time
+    from VampireMusic.misc import _boot_
+    from VampireMusic.utils.formatters import get_readable_time
 
     uptime = get_readable_time(max(0, int(time.time() - _boot_))) or "0s"
     return start_caption(user, bot) + (
