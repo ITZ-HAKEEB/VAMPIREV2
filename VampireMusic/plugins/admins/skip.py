@@ -3,12 +3,12 @@ from strings.cards import fancy
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.misc import db
-from ClassyMusic.utils.database import get_loop
-from ClassyMusic.utils.decorators import AdminRightsCheck
-from ClassyMusic.utils.inline import close_markup
+from VampireMusic import app
+from VampireMusic.core.call import Classy
+from VampireMusic.misc import db
+from VampireMusic.utils.database import get_loop
+from VampireMusic.utils.decorators import AdminRightsCheck
+from VampireMusic.utils.inline import close_markup
 from config import BANNED_USERS
 
 

@@ -1,11 +1,11 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.utils.database import is_music_playing, music_on
-from ClassyMusic.utils.decorators import AdminRightsCheck
-from ClassyMusic.utils.inline import close_markup
+from VampireMusic import app
+from VampireMusic.core.call import Classy
+from VampireMusic.utils.database import is_music_playing, music_on
+from VampireMusic.utils.decorators import AdminRightsCheck
+from VampireMusic.utils.inline import close_markup
 from config import BANNED_USERS
 
 

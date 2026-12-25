@@ -1,11 +1,11 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import YouTube, app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.misc import db
-from ClassyMusic.utils import AdminRightsCheck, seconds_to_min
-from ClassyMusic.utils.inline import close_markup
+from VampireMusic import YouTube, app
+from VampireMusic.core.call import Classy
+from VampireMusic.misc import db
+from VampireMusic.utils import AdminRightsCheck, seconds_to_min
+from VampireMusic.utils.inline import close_markup
 from config import BANNED_USERS
 
 

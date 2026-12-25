@@ -1,10 +1,10 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.utils.database import get_loop, set_loop
-from ClassyMusic.utils.decorators import AdminRightsCheck
-from ClassyMusic.utils.inline import close_markup
+from VampireMusic import app
+from VampireMusic.utils.database import get_loop, set_loop
+from VampireMusic.utils.decorators import AdminRightsCheck
+from VampireMusic.utils.inline import close_markup
 from config import BANNED_USERS
 
 
