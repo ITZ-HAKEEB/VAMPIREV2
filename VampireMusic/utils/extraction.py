@@ -1,7 +1,7 @@
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message, User
 
-from ClassyMusic import app
+from VampireMusic import app
 
 
 async def extract_user(m: Message) -> User:

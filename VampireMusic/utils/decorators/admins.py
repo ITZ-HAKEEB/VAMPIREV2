@@ -1,9 +1,9 @@
 from pyrogram.enums import ChatType
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS, db
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS, db
+from VampireMusic.utils.database import (
     get_authuser_names,
     get_cmode,
     get_lang,

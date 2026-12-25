@@ -9,9 +9,9 @@ from pyrogram.errors import (
 )
 from pyrogram.types import InlineKeyboardMarkup
 
-from ClassyMusic import YouTube, app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import (
+from VampireMusic import YouTube, app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import (
     get_assistant,
     get_cmode,
     get_lang,
@@ -20,7 +20,7 @@ from ClassyMusic.utils.database import (
     is_active_chat,
     is_maintenance,
 )
-from ClassyMusic.utils.inline import botplaylist_markup
+from VampireMusic.utils.inline import botplaylist_markup
 from config import PLAYLIST_IMG_URL, SUPPORT_CHAT, adminlist
 from strings import get_string
 
