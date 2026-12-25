@@ -2,12 +2,12 @@ from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import MessageNotModified
 from pyrogram.types import CallbackQuery, InlineKeyboardMarkup, Message
-from ClassyMusic.utils.ui import button as InlineKeyboardButton
+from VampireMusic.utils.ui import button as InlineKeyboardButton
 from strings.cards import fancy
 
-from ClassyMusic import app
-from ClassyMusic.utils.database import autoplay_off, autoplay_on, is_autoplay_on
-from ClassyMusic.utils.decorators import AdminRightsCheck
+from VampireMusic import app
+from VampireMusic.utils.database import autoplay_off, autoplay_on, is_autoplay_on
+from VampireMusic.utils.decorators import AdminRightsCheck
 from config import BANNED_USERS
 
 PHOTO_URL = "https://files.catbox.moe/6r97s4.jpg"
@@ -120,7 +120,7 @@ async def autoplay_toggle(_, query: CallbackQuery):
 
 def _rebuild_rows(query: CallbackQuery, chat_id: int):
     """Keep the existing rows; only swap the autoplay button label."""
-    from ClassyMusic.utils.database import autoplay as _cache
+    from VampireMusic.utils.database import autoplay as _cache
     on = bool(_cache.get(int(chat_id)))
     rows = []
     for row in query.message.reply_markup.inline_keyboard:

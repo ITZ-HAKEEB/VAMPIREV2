@@ -19,7 +19,7 @@ except ImportError:
 
 # ----------------- CONFIGURATION -----------------
 DOWNLOAD_DIR = "downloads"
-LOGGER = logging.getLogger("ClassyMusic")
+LOGGER = logging.getLogger("VampireMusic")
 
 # 1. Shruti API
 SHRUTI_API_URL = "https://api.shrutibots.in"

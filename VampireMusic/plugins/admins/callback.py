@@ -6,10 +6,10 @@ from strings.cards import fancy
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from ClassyMusic import YouTube, app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.misc import SUDOERS, db
-from ClassyMusic.utils.database import (
+from VampireMusic import YouTube, app
+from VampireMusic.core.call import Classy
+from VampireMusic.misc import SUDOERS, db
+from VampireMusic.utils.database import (
     get_active_chats,
     get_lang,
     get_loop,
@@ -21,11 +21,11 @@ from ClassyMusic.utils.database import (
     music_on,
     set_loop,
 )
-from ClassyMusic.utils.decorators.language import languageCB
-from ClassyMusic.utils.formatters import seconds_to_min
-from ClassyMusic.utils.inline import close_markup, stream_markup, stream_markup_timer, speed_markup
-from ClassyMusic.utils.stream.autoclear import auto_clean
-from ClassyMusic.utils.thumbnails import get_thumb
+from VampireMusic.utils.decorators.language import languageCB
+from VampireMusic.utils.formatters import seconds_to_min
+from VampireMusic.utils.inline import close_markup, stream_markup, stream_markup_timer, speed_markup
+from VampireMusic.utils.stream.autoclear import auto_clean
+from VampireMusic.utils.thumbnails import get_thumb
 import config
 from config import (
     BANNED_USERS,

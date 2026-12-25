@@ -1,16 +1,16 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.utils import extract_user, int_to_alpha
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.utils import extract_user, int_to_alpha
+from VampireMusic.utils.database import (
     delete_authuser,
     get_authuser,
     get_authuser_names,
     save_authuser,
 )
-from ClassyMusic.utils.decorators import AdminActual, language
-from ClassyMusic.utils.inline import close_markup
+from VampireMusic.utils.decorators import AdminActual, language
+from VampireMusic.utils.inline import close_markup
 from config import BANNED_USERS, adminlist
 
 
