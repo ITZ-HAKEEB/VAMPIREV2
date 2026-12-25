@@ -1,9 +1,9 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import autoend_off, autoend_on
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import autoend_off, autoend_on
 
 
 @app.on_message(filters.command("autoend") & SUDOERS)

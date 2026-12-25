@@ -6,21 +6,21 @@ from pyrogram import filters
 from pyrogram.types import InlineKeyboardMarkup, InputMediaPhoto, Message
 
 import config
-from ClassyMusic import Apple, Resso, SoundCloud, Spotify, Telegram, YouTube, app
-from ClassyMusic.utils import seconds_to_min, time_to_seconds
-from ClassyMusic.utils.channelplay import get_channeplayCB
-from ClassyMusic.utils.decorators.language import languageCB
-from ClassyMusic.utils.decorators.play import PlayWrapper, anonymous_admin, can_choose_track
-from ClassyMusic.utils.formatters import formats
-from ClassyMusic.utils.inline import (
+from VampireMusic import Apple, Resso, SoundCloud, Spotify, Telegram, YouTube, app
+from VampireMusic.utils import seconds_to_min, time_to_seconds
+from VampireMusic.utils.channelplay import get_channeplayCB
+from VampireMusic.utils.decorators.language import languageCB
+from VampireMusic.utils.decorators.play import PlayWrapper, anonymous_admin, can_choose_track
+from VampireMusic.utils.formatters import formats
+from VampireMusic.utils.inline import (
     botplaylist_markup,
     livestream_markup,
     playlist_markup,
     slider_markup,
     track_markup,
 )
-from ClassyMusic.utils.logger import play_logs
-from ClassyMusic.utils.stream.stream import stream
+from VampireMusic.utils.logger import play_logs
+from VampireMusic.utils.stream.stream import stream
 from config import BANNED_USERS, lyrical
 
 

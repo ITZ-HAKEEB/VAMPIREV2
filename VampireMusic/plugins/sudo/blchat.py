@@ -1,10 +1,10 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import blacklist_chat, blacklisted_chats, whitelist_chat
-from ClassyMusic.utils.decorators.language import language
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import blacklist_chat, blacklisted_chats, whitelist_chat
+from VampireMusic.utils.decorators.language import language
 from config import BANNED_USERS
 
 

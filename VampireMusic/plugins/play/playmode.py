@@ -1,10 +1,10 @@
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardMarkup, Message
 
-from ClassyMusic import app
-from ClassyMusic.utils.database import get_playmode, get_playtype, is_nonadmin_chat
-from ClassyMusic.utils.decorators import language
-from ClassyMusic.utils.inline.settings import playmode_users_markup
+from VampireMusic import app
+from VampireMusic.utils.database import get_playmode, get_playtype, is_nonadmin_chat
+from VampireMusic.utils.decorators import language
+from VampireMusic.utils.inline.settings import playmode_users_markup
 from config import BANNED_USERS
 
 

@@ -1,10 +1,10 @@
-from ClassyMusic.utils.decorators.play import can_choose_track
+from VampireMusic.utils.decorators.play import can_choose_track
 from pyrogram import filters
 
-from ClassyMusic import YouTube, app
-from ClassyMusic.utils.channelplay import get_channeplayCB
-from ClassyMusic.utils.decorators.language import languageCB
-from ClassyMusic.utils.stream.stream import stream
+from VampireMusic import YouTube, app
+from VampireMusic.utils.channelplay import get_channeplayCB
+from VampireMusic.utils.decorators.language import languageCB
+from VampireMusic.utils.stream.stream import stream
 from config import BANNED_USERS
 
 

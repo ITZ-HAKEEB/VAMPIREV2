@@ -2,9 +2,9 @@ from pyrogram import filters
 from pyrogram.enums import ChatMembersFilter, ChatMemberStatus, ChatType
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.utils.database import set_cmode
-from ClassyMusic.utils.decorators.admins import AdminActual
+from VampireMusic import app
+from VampireMusic.utils.database import set_cmode
+from VampireMusic.utils.decorators.admins import AdminActual
 from config import BANNED_USERS
 
 
