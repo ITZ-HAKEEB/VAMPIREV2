@@ -59,7 +59,7 @@
     }
   },
   "stack": "container",
-  "repository": "https://github.com/TEAM-ISTKHAR/VampireMusic",
+  "repository": "https://github.com/ITZ-HAKEEB/VAMPIREV2",
   "formation": {
     "worker": {
       "quantity": 1
