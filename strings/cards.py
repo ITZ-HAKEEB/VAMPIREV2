@@ -35,7 +35,7 @@ def fancy(text) -> str:
 
 
 def quote(text, expandable=False):
-    return str(text)  # ClassyMusic: keep the user-requested blockquote-free layout.
+    return str(text)  # VampireMusic: keep the user-requested blockquote-free layout.
 
 
 def _to_sec(t):
@@ -86,7 +86,7 @@ def player_caption(link, title, dur, user=None, video=None):
 
 
 def start_caption(user, bot):
-    """ClassyMusic start caption."""
+    """VampireMusic start caption."""
     head = quote(f"<b>{fancy('Salutations')} {user},</b>")
     body = "\n".join([
         f"✧ <b>{fancy('Welcome to')} {bot} — {fancy('a powerful and high-speed tg music bot')}</b>",
