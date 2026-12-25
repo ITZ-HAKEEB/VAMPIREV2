@@ -3,7 +3,7 @@ import time
 
 from pyrogram import filters
 from pyrogram.enums import ChatType
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
+from pyrogram.types import InlineKeyboardMarkup, Message\nfrom VampireMusic.utils.ui import button as InlineKeyboardButton
 from youtubesearchpython.__future__ import VideosSearch
 
 import config
