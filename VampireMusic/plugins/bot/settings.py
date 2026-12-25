@@ -8,7 +8,7 @@ from pyrogram.types import (
     Message,
 )
 
-from VampireMusic import app
+from VampireMusic.utils.ui import button as InlineKeyboardButton\n\nfrom VampireMusic import app
 from VampireMusic.utils.database import (
     add_nonadmin_chat,
     get_authuser,
