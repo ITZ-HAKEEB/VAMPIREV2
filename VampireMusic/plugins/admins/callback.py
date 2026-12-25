@@ -4,7 +4,8 @@ import random
 from strings.cards import fancy
 
 from pyrogram import filters
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.types import InlineKeyboardMarkup
+from VampireMusic.utils.ui import button as InlineKeyboardButton
 
 from VampireMusic import YouTube, app
 from VampireMusic.core.call import Classy
