@@ -59,7 +59,7 @@
     }
   },
   "stack": "container",
-  "repository": "https://github.com/TEAM-ISTKHAR/ClassyMusic",
+  "repository": "https://github.com/TEAM-ISTKHAR/VampireMusic",
   "formation": {
     "worker": {
       "quantity": 1
