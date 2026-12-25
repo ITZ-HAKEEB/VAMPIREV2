@@ -74,7 +74,7 @@ def stream_type_label(video=None):
 def player_caption(link, title, dur, user=None, video=None):
     title = html.escape(str(title or "Unknown")[:60])
     link = html.escape(str(link or ""), quote=True)
-    head = quote(f"<b><tg-emoji emoji-id="5895512435384651275">▶️</tg-emoji> {fancy('Playback activated.')} | {fancy('Enjoy the music')} |</b>")
+    head = quote(f'<b><tg-emoji emoji-id="5895512435384651275">▶️</tg-emoji> {fancy("Playback activated.")} | {fancy("Enjoy the music")} |</b>')
     body = (
         f"▫️ <b>{fancy('Melody')} :</b> <a href=\"{link}\">{title}</a>\n"
         f"▫️ <b>{fancy('Length')} :</b> {nice_duration(dur)}\n"
