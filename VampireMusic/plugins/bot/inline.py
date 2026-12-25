@@ -1,11 +1,12 @@
 from pyrogram.types import (
-    InlineKeyboardButton,
     InlineKeyboardMarkup,
     InlineQueryResultPhoto,
 )
 from youtubesearchpython.__future__ import VideosSearch
 
-from VampireMusic.utils.ui import button as InlineKeyboardButton\n\nfrom VampireMusic import app
+from VampireMusic.utils.ui import button as InlineKeyboardButton
+
+from VampireMusic import app
 from VampireMusic.utils.inlinequery import answer
 from config import BANNED_USERS
 
@@ -38,6 +39,7 @@ async def inline_query_handler(client, query):
                         InlineKeyboardButton(
                             text="ʏᴏᴜᴛᴜʙᴇ 🎄",
                             url=link,
+                            icon_custom_emoji_id=None,
                         )
                     ],
                 ]
