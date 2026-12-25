@@ -7,7 +7,8 @@ import html
 import logging
 
 from pyrogram import enums
-from pyrogram.types import ChatJoinRequest, InlineKeyboardMarkup\nfrom VampireMusic.utils.ui import button as InlineKeyboardButton
+from pyrogram.types import ChatJoinRequest, InlineKeyboardMarkup
+from VampireMusic.utils.ui import button as InlineKeyboardButton
 
 import config
 from VampireMusic import app
@@ -36,12 +37,22 @@ async def join_request_welcome(client, request: ChatJoinRequest):
 
         group_title = html.escape(request.chat.title or "this group")
         caption = (
-            f"<b>❏ Welcome, {user.mention} 🇮🇳</b>\n\n"
-            f"Your request to join <b>{group_title}</b> has been received. ✅\n\n"
-            f"Enjoy unlimited music and vibes! 🎧\n\n"
-            f"❏ High-quality music 🎶\n"
-            f"❏ Fast and smooth playback ♡\n"
-            f"❏ Stable music experience ✨\n\n"
+            f"<b>❏ Welcome, {user.mention} 🇮🇳</b>
+
+"
+            f"Your request to join <b>{group_title}</b> has been received. ✅
+
+"
+            f"Enjoy unlimited music and vibes! 🎧
+
+"
+            f"❏ High-quality music 🎶
+"
+            f"❏ Fast and smooth playback ♡
+"
+            f"❏ Stable music experience ✨
+
+"
             f"Use /start to begin."
         )
 
