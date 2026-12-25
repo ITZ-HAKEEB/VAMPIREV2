@@ -1,5 +1,5 @@
-from ClassyMusic import app
-from ClassyMusic.utils.database import get_cmode
+from VampireMusic import app
+from VampireMusic.utils.database import get_cmode
 
 
 async def get_channeplayCB(_, command, CallbackQuery):

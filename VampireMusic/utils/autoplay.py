@@ -612,7 +612,7 @@ async def _search(query: str, limit: int = 15) -> list:
         return []
     try:
         # Reuse the bot's working search; py_yt is not required by Heroku.
-        from ClassyMusic.platforms.Youtube import _search_tracks
+        from VampireMusic.platforms.Youtube import _search_tracks
         results = await asyncio.wait_for(_search_tracks(query, limit=limit), timeout=20)
         return [dict(t, duration_sec=parse_duration(t.get("duration_min")),
                      channel=t.get("channel", "")) for t in results if t.get("vidid") and t.get("title")]

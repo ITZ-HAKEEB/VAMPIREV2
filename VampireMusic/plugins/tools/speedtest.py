@@ -4,9 +4,9 @@ import speedtest
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.decorators.language import language
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.decorators.language import language
 
 
 def testspeed(m, _):

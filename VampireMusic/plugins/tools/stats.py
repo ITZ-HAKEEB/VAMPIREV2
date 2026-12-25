@@ -9,13 +9,13 @@ from pyrogram.types import InputMediaPhoto, Message
 from pytgcalls.__version__ import __version__ as pytgver
 
 import config
-from ClassyMusic import app
-from ClassyMusic.core.userbot import assistants
-from ClassyMusic.misc import SUDOERS, mongodb
-from ClassyMusic.plugins import ALL_MODULES
-from ClassyMusic.utils.database import get_served_chats, get_served_users, get_sudoers
-from ClassyMusic.utils.decorators.language import language, languageCB
-from ClassyMusic.utils.inline.stats import back_stats_buttons, stats_buttons
+from VampireMusic import app
+from VampireMusic.core.userbot import assistants
+from VampireMusic.misc import SUDOERS, mongodb
+from VampireMusic.plugins import ALL_MODULES
+from VampireMusic.utils.database import get_served_chats, get_served_users, get_sudoers
+from VampireMusic.utils.decorators.language import language, languageCB
+from VampireMusic.utils.inline.stats import back_stats_buttons, stats_buttons
 from config import BANNED_USERS
 
 
