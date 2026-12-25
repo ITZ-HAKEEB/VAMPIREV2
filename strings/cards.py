@@ -86,15 +86,20 @@ def player_caption(link, title, dur, user=None, video=None):
 
 
 def start_caption(user, bot):
-    """VampireMusic start caption."""
-    head = quote(f"<b>{fancy('Salutations')} {user},</b>")
+    """Premium VampireMusic private start caption."""
+    head = (
+        f"<b>╭━━━『 {fancy('VAMPIRE MUSIC')} 』━━━╮</b>\n"
+        f"<b>✦ {fancy('Welcome')}, {user} ✦</b>\n"
+        f"<b>┊ {fancy('Your premium music experience starts here')}</b>"
+    )
     body = "\n".join([
-        f"✧ <b>{fancy('Welcome to')} {bot} — {fancy('a powerful and high-speed tg music bot')}</b>",
-        f"✧ <b>{fancy('Built for smooth • stable • lag-free music streaming')}</b>",
-        f"✧ <b>{fancy('Powered by an optimized youtube api for instant playback')}</b>",
-        f"✧ <b>{fancy('Enjoy high quality audio with seamless control')}</b>",
-        "•───────────────────•",
-        f"✧ <b>{fancy('Use help to view all commands and features')}</b>",
+        "",
+        f"<b>♬ {fancy('PREMIUM MUSIC EXPERIENCE')}</b>",
+        f"✧ {fancy('High-quality voice streaming')}",
+        f"✧ {fancy('Smooth • Fast • Stable playback')}",
+        f"✧ {fancy('Seamless music controls')}",
+        f"✧ {fancy('Powerful commands and features')}",
+        "╭━━━「 ʟɪᴠᴇ sʏsᴛᴇᴍ sᴛᴀᴛs 」━━━",
     ])
     return head + "\n" + quote(body, expandable=True)
 
