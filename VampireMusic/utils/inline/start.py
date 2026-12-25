@@ -19,10 +19,10 @@ def start_panel(_):
 
 def private_panel(_):
     return [
-        [InlineKeyboardButton("✧₊ Add me to your chat ₊✧", url=f"https://t.me/{app.username}?startgroup=true")],
-        [InlineKeyboardButton("Help & Commands", callback_data="settings_back_helper")],
-        [InlineKeyboardButton("Updates", url=config.SUPPORT_CHANNEL),
-         InlineKeyboardButton("Support", url=config.SUPPORT_CHAT)],
+        [InlineKeyboardButton("✙ ʌᴅᴅ ϻє ɪη ʏσυʀ ɢʀσυᴘ ✙", url=f"https://t.me/{app.username}?startgroup=true")],
+        [InlineKeyboardButton("˹ ʜєʟᴘ ᴧηᴅ ᴄσϻϻᴧηᴅs ˼", callback_data="settings_back_helper")],
+        [InlineKeyboardButton("˹ υᴘᴅᴧᴛєs ˼", url=config.SUPPORT_CHANNEL),
+         InlineKeyboardButton("˹ sυᴘᴘσʀᴛ ˼", url=config.SUPPORT_CHAT)],
         [InlineKeyboardButton(text=_["S_B_6"], url=config.HELP_CONTACT)],
     ]
 
