@@ -3,7 +3,7 @@
 Uses Bot API button colors and a Premium custom-emoji icon when supported.
 All callback data, URLs and other button actions are preserved unchanged.
 """
-from pyrogram.types import InlineKeyboardButton
+import re\n\nfrom pyrogram.types import InlineKeyboardButton
 
 from strings.cards import fancy
 
@@ -31,9 +31,9 @@ def _button_style(text, callback_data=None, explicit=None):
         "approve", "add", "on", "success",
     )
 
-    if any(word in value for word in danger_words):
+    if any(re.search(rf"(?<![a-z]){re.escape(word)}(?![a-z])", value) for word in danger_words):
         return "danger"
-    if any(word in value for word in success_words):
+    if any(re.search(rf"(?<![a-z]){re.escape(word)}(?![a-z])", value) for word in success_words):
         return "success"
     return "primary"
 
