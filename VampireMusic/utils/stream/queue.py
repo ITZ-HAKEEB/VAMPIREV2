@@ -1,8 +1,8 @@
 import asyncio
 from typing import Union
 
-from ClassyMusic.misc import db
-from ClassyMusic.utils.formatters import check_duration, seconds_to_min
+from VampireMusic.misc import db
+from VampireMusic.utils.formatters import check_duration, seconds_to_min
 from config import autoclean, time_to_seconds
 
 

@@ -6,15 +6,15 @@ from typing import Union
 from pyrogram.types import InlineKeyboardMarkup
 
 import config
-from ClassyMusic import Carbon, YouTube, app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.misc import db
-from ClassyMusic.utils.database import add_active_video_chat, is_active_chat
-from ClassyMusic.utils.exceptions import AssistantErr
-from ClassyMusic.utils.inline import aq_markup, close_markup, stream_markup
-from ClassyMusic.utils.pastebin import ClassyBin
-from ClassyMusic.utils.stream.queue import put_queue, put_queue_index
-from ClassyMusic.utils.thumbnails import get_thumb
+from VampireMusic import Carbon, YouTube, app
+from VampireMusic.core.call import Classy
+from VampireMusic.misc import db
+from VampireMusic.utils.database import add_active_video_chat, is_active_chat
+from VampireMusic.utils.exceptions import AssistantErr
+from VampireMusic.utils.inline import aq_markup, close_markup, stream_markup
+from VampireMusic.utils.pastebin import ClassyBin
+from VampireMusic.utils.stream.queue import put_queue, put_queue_index
+from VampireMusic.utils.thumbnails import get_thumb
 
 
 async def stream(
