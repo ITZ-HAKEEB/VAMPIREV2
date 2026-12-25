@@ -36,9 +36,11 @@ def private_caption(strings, user, bot):
     from VampireMusic.utils.formatters import get_readable_time
 
     uptime = get_readable_time(max(0, int(time.time() - _boot_))) or "0s"
-    return start_caption(user, bot) + (
-        f"\n\n<b>{fancy('Uptime')}:</b> {uptime}\n"
-        f"<b>{fancy('Storage')}:</b> {psutil.disk_usage('/').percent}%\n"
-        f"<b>{fancy('CPU')}:</b> {psutil.cpu_percent()}%\n"
-        f"<b>{fancy('RAM')}:</b> {psutil.virtual_memory().percent}%"
+    return strings["start_2"].format(
+        user,
+        bot,
+        uptime,
+        f"{psutil.disk_usage('/').percent}%",
+        f"{psutil.cpu_percent()}%",
+        f"{psutil.virtual_memory().percent}%",
     )
