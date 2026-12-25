@@ -3,7 +3,9 @@
 Uses Bot API button colors and a Premium custom-emoji icon when supported.
 All callback data, URLs and other button actions are preserved unchanged.
 """
-import re\n\nfrom pyrogram.types import InlineKeyboardButton
+import re
+
+from pyrogram.types import InlineKeyboardButton
 
 from strings.cards import fancy
 
