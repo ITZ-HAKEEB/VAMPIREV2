@@ -2,9 +2,9 @@ from pyrogram import filters, Client
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, Message
 from unidecode import unidecode
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import (
     get_active_chats,
     get_active_video_chats,
     remove_active_chat,

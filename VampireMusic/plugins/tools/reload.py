@@ -5,12 +5,12 @@ from pyrogram import filters
 from pyrogram.enums import ChatMembersFilter
 from pyrogram.types import CallbackQuery, Message
 
-from ClassyMusic import app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.misc import db
-from ClassyMusic.utils.database import get_assistant, get_authuser_names, get_cmode
-from ClassyMusic.utils.decorators import ActualAdminCB, AdminActual, language
-from ClassyMusic.utils.formatters import alpha_to_int, get_readable_time
+from VampireMusic import app
+from VampireMusic.core.call import Classy
+from VampireMusic.misc import db
+from VampireMusic.utils.database import get_assistant, get_authuser_names, get_cmode
+from VampireMusic.utils.decorators import ActualAdminCB, AdminActual, language
+from VampireMusic.utils.formatters import alpha_to_int, get_readable_time
 from config import BANNED_USERS, adminlist, lyrical
 
 rel = {}

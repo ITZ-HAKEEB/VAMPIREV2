@@ -3,11 +3,11 @@ from datetime import datetime
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.utils import bot_sys_stats
-from ClassyMusic.utils.decorators.language import language
-from ClassyMusic.utils.inline import supp_markup
+from VampireMusic import app
+from VampireMusic.core.call import Classy
+from VampireMusic.utils import bot_sys_stats
+from VampireMusic.utils.decorators.language import language
+from VampireMusic.utils.inline import supp_markup
 from config import BANNED_USERS, PING_IMG_URL
 
 

@@ -1,9 +1,9 @@
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from ClassyMusic import app
-from ClassyMusic.utils.database import get_lang, set_lang
-from ClassyMusic.utils.decorators import ActualAdminCB, language, languageCB
+from VampireMusic import app
+from VampireMusic.utils.database import get_lang, set_lang
+from VampireMusic.utils.decorators import ActualAdminCB, language, languageCB
 from config import BANNED_USERS
 from strings import get_string, languages_present
 

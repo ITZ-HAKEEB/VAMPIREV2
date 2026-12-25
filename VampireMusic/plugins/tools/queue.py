@@ -7,12 +7,12 @@ from pyrogram.errors import FloodWait
 from pyrogram.types import CallbackQuery, InputMediaPhoto, Message
 
 import config
-from ClassyMusic import app
-from ClassyMusic.misc import db
-from ClassyMusic.utils import ClassyBin, get_channeplayCB, seconds_to_min
-from ClassyMusic.utils.database import get_cmode, is_active_chat, is_music_playing
-from ClassyMusic.utils.decorators.language import language, languageCB
-from ClassyMusic.utils.inline import queue_back_markup, queue_markup
+from VampireMusic import app
+from VampireMusic.misc import db
+from VampireMusic.utils import ClassyBin, get_channeplayCB, seconds_to_min
+from VampireMusic.utils.database import get_cmode, is_active_chat, is_music_playing
+from VampireMusic.utils.decorators.language import language, languageCB
+from VampireMusic.utils.inline import queue_back_markup, queue_markup
 from config import BANNED_USERS
 
 basic = {}
