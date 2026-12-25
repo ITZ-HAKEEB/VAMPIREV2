@@ -25,7 +25,7 @@ from VampireMusic.utils.playercard import render_card as render_player_card
 import config
 from config import YOUTUBE_IMG_URL
 
-MUSIC_BOT_NAME = getattr(config, "MUSIC_BOT_NAME", "Classy Music")
+MUSIC_BOT_NAME = getattr(config, "MUSIC_BOT_NAME", "Vampire Music")
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 LOGGER = logging.getLogger(__name__)
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
