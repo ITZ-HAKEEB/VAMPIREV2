@@ -44,18 +44,18 @@ async def init():
     await Classy.decorators()
     await send_log(
         app,
-        f"<b>♫ Classy X Music is online</b>\n"
+        f"<b>♫ Bot is online</b>\n"
         f"{app.mention} · @{app.username}\n"
         f"Bot ID · <code>{app.id}</code>\n"
         f"Assistants started · {len(assistants)}",
     )
     LOGGER("VampireMusic").info(
-        "Classy Music started successfully."
+        "Vampire Music Bot started successfully."
     )
     await idle()
     await app.stop()
     await userbot.stop()
-    LOGGER("VampireMusic").info("Stopping Classy Music Bot...")
+    LOGGER("VampireMusic").info("Stopping Vampire Music Bot...")
 
 
 if __name__ == "__main__":
