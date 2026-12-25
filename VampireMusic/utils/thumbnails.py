@@ -20,7 +20,7 @@ from urllib.parse import urlparse
 import aiohttp
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
-from ClassyMusic.utils.playercard import render_card as render_player_card
+from VampireMusic.utils.playercard import render_card as render_player_card
 
 import config
 from config import YOUTUBE_IMG_URL
@@ -136,7 +136,7 @@ async def gen_thumb(videoid, title=None, duration=None, thumbnail=None):
     # a prerequisite for downloading the actual YouTube cover.
     if not title or not duration:
         try:
-            from ClassyMusic.platforms.Youtube import _search_tracks
+            from VampireMusic.platforms.Youtube import _search_tracks
             tracks = await asyncio.wait_for(_search_tracks(videoid, limit=1), timeout=5)
             track = next((t for t in tracks if t.get("vidid") == videoid), {})
             title = title or track.get("title")
