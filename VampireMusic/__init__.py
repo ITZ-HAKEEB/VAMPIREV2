@@ -1,8 +1,8 @@
-from ClassyMusic.core.bot import Classy
-from ClassyMusic.core.dir import dirr
-from ClassyMusic.core.git import git
-from ClassyMusic.core.userbot import Userbot
-from ClassyMusic.misc import dbb, heroku
+from VampireMusic.core.bot import Classy
+from VampireMusic.core.dir import dirr
+from VampireMusic.core.git import git
+from VampireMusic.core.userbot import Userbot
+from VampireMusic.misc import dbb, heroku
 
 from .logging import LOGGER
 

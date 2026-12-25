@@ -12,10 +12,10 @@ from pytgcalls.exceptions import NoActiveGroupCall
 from pytgcalls.types import AudioQuality, MediaStream, VideoQuality
 
 import config
-from ClassyMusic import LOGGER, YouTube, app
-from ClassyMusic.misc import db
-from ClassyMusic.utils.autoplay import fetch_autoplay_track, note_played, remember_played
-from ClassyMusic.utils.database import (
+from VampireMusic import LOGGER, YouTube, app
+from VampireMusic.misc import db
+from VampireMusic.utils.autoplay import fetch_autoplay_track, note_played, remember_played
+from VampireMusic.utils.database import (
     add_active_chat,
     is_autoplay_on,
     is_active_chat,
@@ -29,13 +29,13 @@ from ClassyMusic.utils.database import (
     remove_active_video_chat,
     set_loop,
 )
-from ClassyMusic.utils.exceptions import AssistantErr
-from ClassyMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
-from ClassyMusic.utils.inline.play import stream_markup
-from ClassyMusic.utils.logger import autoplay_logs
-from ClassyMusic.utils.stream.autoclear import auto_clean, delete_player_card
-from ClassyMusic.utils.stream.queue import put_queue
-from ClassyMusic.utils.thumbnails import get_thumb
+from VampireMusic.utils.exceptions import AssistantErr
+from VampireMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
+from VampireMusic.utils.inline.play import stream_markup
+from VampireMusic.utils.logger import autoplay_logs
+from VampireMusic.utils.stream.autoclear import auto_clean, delete_player_card
+from VampireMusic.utils.stream.queue import put_queue
+from VampireMusic.utils.thumbnails import get_thumb
 from strings import get_string
 
 autoend = {}

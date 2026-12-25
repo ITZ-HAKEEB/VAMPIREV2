@@ -2,15 +2,15 @@ import asyncio
 import importlib
 
 from pyrogram import idle
-from ClassyMusic.core.log_group import send_log
-from ClassyMusic.core.userbot import assistants
+from VampireMusic.core.log_group import send_log
+from VampireMusic.core.userbot import assistants
 
 import config
-from ClassyMusic import LOGGER, app, userbot
-from ClassyMusic.core.call import Classy
-from ClassyMusic.misc import sudo
-from ClassyMusic.plugins import ALL_MODULES
-from ClassyMusic.utils.database import get_banned_users, get_gbanned, load_autoplay_cache
+from VampireMusic import LOGGER, app, userbot
+from VampireMusic.core.call import Classy
+from VampireMusic.misc import sudo
+from VampireMusic.plugins import ALL_MODULES
+from VampireMusic.utils.database import get_banned_users, get_gbanned, load_autoplay_cache
 from config import BANNED_USERS
 
 
@@ -37,8 +37,8 @@ async def init():
         pass
     await app.start()
     for all_module in ALL_MODULES:
-        importlib.import_module("ClassyMusic.plugins" + all_module)
-    LOGGER("ClassyMusic.plugins").info("Successfully Imported Modules...")
+        importlib.import_module("VampireMusic.plugins" + all_module)
+    LOGGER("VampireMusic.plugins").info("Successfully Imported Modules...")
     await userbot.start()
     await Classy.start()
     await Classy.decorators()
@@ -49,13 +49,13 @@ async def init():
         f"Bot ID · <code>{app.id}</code>\n"
         f"Assistants started · {len(assistants)}",
     )
-    LOGGER("ClassyMusic").info(
+    LOGGER("VampireMusic").info(
         "Classy Music started successfully."
     )
     await idle()
     await app.stop()
     await userbot.stop()
-    LOGGER("ClassyMusic").info("Stopping Classy Music Bot...")
+    LOGGER("VampireMusic").info("Stopping Classy Music Bot...")
 
 
 if __name__ == "__main__":
