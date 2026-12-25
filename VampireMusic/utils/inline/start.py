@@ -23,7 +23,7 @@ def private_panel(_):
         [InlineKeyboardButton("Help & Commands", callback_data="settings_back_helper")],
         [InlineKeyboardButton("Updates", url=config.SUPPORT_CHANNEL),
          InlineKeyboardButton("Support", url=config.SUPPORT_CHAT)],
-        [InlineKeyboardButton("Owner", url=config.HELP_CONTACT)],
+        [InlineKeyboardButton(text=_["S_B_6"], url=config.HELP_CONTACT)],
     ]
 
 
