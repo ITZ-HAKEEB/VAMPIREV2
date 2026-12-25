@@ -6,8 +6,8 @@ from typing import Union
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Voice
 
 import config
-from ClassyMusic import app
-from ClassyMusic.utils.formatters import (
+from VampireMusic import app
+from VampireMusic.utils.formatters import (
     check_duration,
     convert_bytes,
     get_readable_time,
