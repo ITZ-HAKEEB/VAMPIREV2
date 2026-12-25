@@ -50,11 +50,11 @@ async def join_request_welcome(client, request: ChatJoinRequest):
             [
                 [
                     InlineKeyboardButton(
-                        text=_.get("S_B_6", "Channel"),
+                        text="Update",
                         url=config.SUPPORT_CHANNEL,
                     ),
                     InlineKeyboardButton(
-                        text=_.get("S_B_9", "Support"),
+                        text="Support",
                         url=config.SUPPORT_CHAT,
                     ),
                 ]
