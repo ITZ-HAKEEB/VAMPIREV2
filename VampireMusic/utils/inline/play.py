@@ -1,7 +1,7 @@
-from ClassyMusic.utils.ui import button as InlineKeyboardButton
+from VampireMusic.utils.ui import button as InlineKeyboardButton
 from strings.cards import _fmt, _to_sec
-from ClassyMusic.utils.formatters import time_to_seconds
-from ClassyMusic import app
+from VampireMusic.utils.formatters import time_to_seconds
+from VampireMusic import app
 
 
 def track_markup(_, videoid, user_id, channel, fplay):
@@ -27,7 +27,7 @@ def track_markup(_, videoid, user_id, channel, fplay):
 
 
 def _now(chat_id):
-    from ClassyMusic.misc import db
+    from VampireMusic.misc import db
     queue = db.get(int(chat_id)) or []
     return (queue[0].get("played", 0), queue[0].get("dur", "00:00")) if queue else (0, "00:00")
 
@@ -39,7 +39,7 @@ def progress_bar(played, dur, size=9):
 
 
 def autoplay_row(chat_id):
-    from ClassyMusic.utils.database import autoplay
+    from VampireMusic.utils.database import autoplay
     on = bool(autoplay.get(int(chat_id)))
     return [InlineKeyboardButton(
         text=f"♫ Autoplay: {'ON ✅' if on else 'OFF ❌'}",

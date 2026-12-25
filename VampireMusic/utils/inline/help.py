@@ -1,9 +1,9 @@
 from typing import Union
 
 from pyrogram.types import InlineKeyboardMarkup
-from ClassyMusic.utils.ui import button as InlineKeyboardButton
+from VampireMusic.utils.ui import button as InlineKeyboardButton
 
-from ClassyMusic import app
+from VampireMusic import app
 
 
 def help_pannel(_, START: Union[bool, int] = None):
