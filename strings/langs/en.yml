@@ -178,8 +178,8 @@ stream_1 : "<b>🎧 sᴛʀᴇᴀᴍɪɴɢ</b>\n▣ <b>Title</b> : <a href=\"{0}\
 stream_2 : "<b>🔴 ʟɪᴠᴇ sᴛʀᴇᴀᴍ</b>\n▣ <b>Requested By</b> : {0}"
 
 
-CLOSE_BUTTON  : "☆ 𝐂ʟᴏsᴇ ☆"
-BACK_BUTTON : "🔙"
+CLOSE_BUTTON  : "ᴄʟᴏsᴇ"
+BACK_BUTTON : "⬅️  ʙᴀᴄᴋ"
 
 S_B_1 : "✙ ʌᴅᴅ ϻє вᴧʙʏ ✙"
 S_B_2 : " ˹ sυᴘᴘσʀᴛ ˼ "
