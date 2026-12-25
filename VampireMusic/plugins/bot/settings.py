@@ -3,12 +3,13 @@ from pyrogram.enums import ChatType
 from pyrogram.errors import MessageNotModified
 from pyrogram.types import (
     CallbackQuery,
-    InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
 )
 
-from VampireMusic.utils.ui import button as InlineKeyboardButton\n\nfrom VampireMusic import app
+from VampireMusic.utils.ui import button as InlineKeyboardButton
+
+from VampireMusic import app
 from VampireMusic.utils.database import (
     add_nonadmin_chat,
     get_authuser,
