@@ -123,10 +123,10 @@ def PlayWrapper(command):
         if not await is_active_chat(chat_id):
             userbot = await get_assistant(chat_id)
             try:
-                try:
-                    get = await app.get_chat_member(chat_id, userbot.id)
-                except ChatAdminRequired:
-                    return await message.reply_text(_["call_1"])
+                # Check membership through the assistant's own session. The bot
+                # session may not have this user in its peer database, causing
+                # PEER_ID_INVALID when it tries to resolve userbot.id.
+                get = await userbot.get_chat_member(chat_id, "me")
                 if (
                     get.status == ChatMemberStatus.BANNED
                     or get.status == ChatMemberStatus.RESTRICTED
@@ -136,6 +136,8 @@ def PlayWrapper(command):
                             app.mention, userbot.id, userbot.name, userbot.username
                         )
                     )
+            except ChatAdminRequired:
+                return await message.reply_text(_["call_1"])
             except UserNotParticipant:
                 if chat_id in links:
                     invitelink = links[chat_id]
