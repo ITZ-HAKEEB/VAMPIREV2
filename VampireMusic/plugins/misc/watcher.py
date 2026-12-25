@@ -1,8 +1,8 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.core.call import Classy
+from VampireMusic import app
+from VampireMusic.core.call import Classy
 
 welcome = 20
 close = 30

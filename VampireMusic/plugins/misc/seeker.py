@@ -1,7 +1,7 @@
 import asyncio
 
-from ClassyMusic.misc import db
-from ClassyMusic.utils.database import get_active_chats, is_music_playing
+from VampireMusic.misc import db
+from VampireMusic.utils.database import get_active_chats, is_music_playing
 
 
 async def timer():

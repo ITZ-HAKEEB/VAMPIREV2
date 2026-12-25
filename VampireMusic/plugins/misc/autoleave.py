@@ -4,15 +4,15 @@ from datetime import datetime
 from pyrogram.enums import ChatType
 
 import config
-from ClassyMusic import app
-from ClassyMusic.core.call import Classy, autoend
-from ClassyMusic.utils.database import get_client, is_active_chat, is_autoend
+from VampireMusic import app
+from VampireMusic.core.call import Classy, autoend
+from VampireMusic.utils.database import get_client, is_active_chat, is_autoend
 
 
 async def auto_leave():
     if config.AUTO_LEAVING_ASSISTANT:
         while not await asyncio.sleep(900):
-            from ClassyMusic.core.userbot import assistants
+            from VampireMusic.core.userbot import assistants
 
             for num in assistants:
                 client = await get_client(num)

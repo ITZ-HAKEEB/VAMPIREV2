@@ -3,8 +3,8 @@ from html import escape
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from ClassyMusic import app
-from ClassyMusic.core.log_group import send_log
+from VampireMusic import app
+from VampireMusic.core.log_group import send_log
 
 
 async def log_membership(message, action, label):
