@@ -5,7 +5,7 @@ import heroku3
 from pyrogram import filters
 
 import config
-from ClassyMusic.core.mongo import mongodb
+from VampireMusic.core.mongo import mongodb
 
 from .logging import LOGGER
 
