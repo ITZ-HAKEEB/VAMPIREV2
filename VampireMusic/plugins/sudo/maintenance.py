@@ -1,9 +1,9 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import (
     get_lang,
     is_maintenance,
     maintenance_off,

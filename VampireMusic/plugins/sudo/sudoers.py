@@ -1,12 +1,12 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import add_sudo, remove_sudo
-from ClassyMusic.utils.decorators.language import language
-from ClassyMusic.utils.extraction import extract_user
-from ClassyMusic.utils.inline import close_markup
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import add_sudo, remove_sudo
+from VampireMusic.utils.decorators.language import language
+from VampireMusic.utils.extraction import extract_user
+from VampireMusic.utils.inline import close_markup
 from config import BANNED_USERS, OWNER_ID
 
 

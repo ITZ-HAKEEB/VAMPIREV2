@@ -10,15 +10,15 @@ from git.exc import GitCommandError, InvalidGitRepositoryError
 from pyrogram import filters
 
 import config
-from ClassyMusic import app
-from ClassyMusic.misc import HAPP, SUDOERS, XCB
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.misc import HAPP, SUDOERS, XCB
+from VampireMusic.utils.database import (
     get_active_chats,
     remove_active_chat,
     remove_active_video_chat,
 )
-from ClassyMusic.utils.decorators.language import language
-from ClassyMusic.utils.pastebin import ClassyBin
+from VampireMusic.utils.decorators.language import language
+from VampireMusic.utils.pastebin import ClassyBin
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

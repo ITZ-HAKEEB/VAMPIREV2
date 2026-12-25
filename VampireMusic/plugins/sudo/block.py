@@ -1,11 +1,11 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import add_gban_user, remove_gban_user
-from ClassyMusic.utils.decorators.language import language
-from ClassyMusic.utils.extraction import extract_user
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import add_gban_user, remove_gban_user
+from VampireMusic.utils.decorators.language import language
+from VampireMusic.utils.extraction import extract_user
 from config import BANNED_USERS
 
 

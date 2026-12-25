@@ -4,10 +4,10 @@ from pyrogram import filters
 from pyrogram.errors import FloodWait
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils import get_readable_time
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils import get_readable_time
+from VampireMusic.utils.database import (
     add_banned_user,
     get_banned_count,
     get_banned_users,
@@ -15,8 +15,8 @@ from ClassyMusic.utils.database import (
     is_banned_user,
     remove_banned_user,
 )
-from ClassyMusic.utils.decorators.language import language
-from ClassyMusic.utils.extraction import extract_user
+from VampireMusic.utils.decorators.language import language
+from VampireMusic.utils.extraction import extract_user
 from config import BANNED_USERS
 
 

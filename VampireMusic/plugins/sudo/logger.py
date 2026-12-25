@@ -1,9 +1,9 @@
 from pyrogram import filters
 
-from ClassyMusic import app
-from ClassyMusic.misc import SUDOERS
-from ClassyMusic.utils.database import add_off, add_on
-from ClassyMusic.utils.decorators.language import language
+from VampireMusic import app
+from VampireMusic.misc import SUDOERS
+from VampireMusic.utils.database import add_off, add_on
+from VampireMusic.utils.decorators.language import language
 
 
 @app.on_message(filters.command(["logger"]) & SUDOERS)
