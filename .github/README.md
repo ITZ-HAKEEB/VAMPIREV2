@@ -5,15 +5,15 @@
 </h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/TEAM-ISTKHAR/ClassyMusic/main/.github/classy-x-music.webp" width="320" alt="Classy X Music">
+  <img src="https://raw.githubusercontent.com/TEAM-ISTKHAR/VampireMusic/main/.github/classy-x-music.webp" width="320" alt="Classy X Music">
 </p>
 
 <p align="center">
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/stargazers"><img src="https://img.shields.io/github/stars/TEAM-ISTKHAR/ClassyMusic?color=black&logo=github&logoColor=white&style=for-the-badge" alt="Stars" /></a>
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/network/members"><img src="https://img.shields.io/github/forks/TEAM-ISTKHAR/ClassyMusic?color=black&logo=github&logoColor=white&style=for-the-badge" alt="Forks" /></a>
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blueviolet?style=for-the-badge" alt="License" /></a>
+  <a href="https://github.com/TEAM-ISTKHAR/VampireMusic/stargazers"><img src="https://img.shields.io/github/stars/TEAM-ISTKHAR/VampireMusic?color=black&logo=github&logoColor=white&style=for-the-badge" alt="Stars" /></a>
+  <a href="https://github.com/TEAM-ISTKHAR/VampireMusic/network/members"><img src="https://img.shields.io/github/forks/TEAM-ISTKHAR/VampireMusic?color=black&logo=github&logoColor=white&style=for-the-badge" alt="Forks" /></a>
+  <a href="https://github.com/TEAM-ISTKHAR/VampireMusic/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blueviolet?style=for-the-badge" alt="License" /></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Written%20in-Python-orange?style=for-the-badge&logo=python" alt="Python" /></a>
-  <a href="https://github.com/TEAM-ISTKHAR/ClassyMusic/commits/main"><img src="https://img.shields.io/github/last-commit/TEAM-ISTKHAR/ClassyMusic?color=blue&logo=github&logoColor=white&style=for-the-badge" alt="Last Commit" /></a>
+  <a href="https://github.com/TEAM-ISTKHAR/VampireMusic/commits/main"><img src="https://img.shields.io/github/last-commit/TEAM-ISTKHAR/VampireMusic?color=blue&logo=github&logoColor=white&style=for-the-badge" alt="Last Commit" /></a>
 </p>
 
 ━━━━━━━━━━━━━━━━━━━━
@@ -27,7 +27,7 @@
 </h3>
 
 <p align="center">
-  <a href="https://dashboard.heroku.com/new?template=https://github.com/TEAM-ISTKHAR/ClassyMusic">
+  <a href="https://dashboard.heroku.com/new?template=https://github.com/TEAM-ISTKHAR/VampireMusic">
     <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-black?style=for-the-badge&logo=heroku" width="220" height="38" alt="Deploy On Heroku" />
   </a>
 </p>
@@ -44,7 +44,7 @@
     ─「 ᴅᴇᴘʟᴏʏ ᴏɴ ʟᴏᴄᴀʟ ʜᴏsᴛ / ᴠᴘs 」─
 </h3>
 
-- Get your [Necessary Variables](https://github.com/TEAM-ISTKHAR/ClassyMusic/blob/main/sample.env)
+- Get your [Necessary Variables](https://github.com/TEAM-ISTKHAR/VampireMusic/blob/main/sample.env)
 
 ### 🔧 Quick Setup
 
