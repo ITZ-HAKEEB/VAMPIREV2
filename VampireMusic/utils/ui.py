@@ -43,7 +43,11 @@ def _button_style(text, callback_data=None, explicit=None):
 def button(text, *args, **kwargs):
     """Create a consistently styled Telegram inline button."""
     explicit_style = kwargs.pop("style", None)
-    custom_emoji = kwargs.pop("icon_custom_emoji_id", BUTTON_EMOJI_ID)
+    has_custom_emoji_option = "icon_custom_emoji_id" in kwargs
+    custom_emoji = kwargs.pop("icon_custom_emoji_id", None)
+    action_text = f"{text} {kwargs.get('callback_data', '')}"
+    if not has_custom_emoji_option and re.search(r"\b(play|resume)\b", action_text, re.I):
+        custom_emoji = BUTTON_EMOJI_ID
 
     kwargs["style"] = _button_style(
         text,
