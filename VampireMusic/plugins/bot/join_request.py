@@ -7,7 +7,7 @@ import html
 import logging
 
 from pyrogram import enums
-from pyrogram.types import ChatJoinRequest, InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.types import ChatJoinRequest, InlineKeyboardMarkup\nfrom VampireMusic.utils.ui import button as InlineKeyboardButton
 
 import config
 from VampireMusic import app
