@@ -1,13 +1,13 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from ClassyMusic import app
-from ClassyMusic.core.call import Classy
-from ClassyMusic.misc import SUDOERS, db
-from ClassyMusic.utils import AdminRightsCheck
-from ClassyMusic.utils.database import is_active_chat, is_nonadmin_chat
-from ClassyMusic.utils.decorators.language import languageCB
-from ClassyMusic.utils.inline import close_markup, speed_markup
+from VampireMusic import app
+from VampireMusic.core.call import Classy
+from VampireMusic.misc import SUDOERS, db
+from VampireMusic.utils import AdminRightsCheck
+from VampireMusic.utils.database import is_active_chat, is_nonadmin_chat
+from VampireMusic.utils.decorators.language import languageCB
+from VampireMusic.utils.inline import close_markup, speed_markup
 from config import BANNED_USERS, adminlist
 
 checker = []

@@ -5,8 +5,8 @@ from pyrogram.types import (
 )
 from youtubesearchpython.__future__ import VideosSearch
 
-from ClassyMusic import app
-from ClassyMusic.utils.inlinequery import answer
+from VampireMusic import app
+from VampireMusic.utils.inlinequery import answer
 from config import BANNED_USERS
 
 

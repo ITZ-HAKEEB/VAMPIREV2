@@ -7,10 +7,10 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 from youtubesearchpython.__future__ import VideosSearch
 
 import config
-from ClassyMusic import app
-from ClassyMusic.misc import _boot_
-from ClassyMusic.plugins.sudo.sudoers import sudoers_list
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.misc import _boot_
+from VampireMusic.plugins.sudo.sudoers import sudoers_list
+from VampireMusic.utils.database import (
     add_served_chat,
     add_served_user,
     blacklisted_chats,
@@ -18,10 +18,10 @@ from ClassyMusic.utils.database import (
     is_banned_user,
     is_on_off,
 )
-from ClassyMusic.utils.decorators.language import LanguageStart
-from ClassyMusic.utils.formatters import get_readable_time
-from ClassyMusic.utils.inline import help_pannel, private_panel, start_panel
-from ClassyMusic.utils.inline.start import private_caption
+from VampireMusic.utils.decorators.language import LanguageStart
+from VampireMusic.utils.formatters import get_readable_time
+from VampireMusic.utils.inline import help_pannel, private_panel, start_panel
+from VampireMusic.utils.inline.start import private_caption
 from config import BANNED_USERS
 from strings import get_string
 

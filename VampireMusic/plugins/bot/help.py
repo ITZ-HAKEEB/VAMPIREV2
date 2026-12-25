@@ -3,11 +3,11 @@ from typing import Union
 from pyrogram import filters, types
 from pyrogram.types import InlineKeyboardMarkup, Message
 
-from ClassyMusic import app
-from ClassyMusic.utils import help_pannel
-from ClassyMusic.utils.database import get_lang
-from ClassyMusic.utils.decorators.language import LanguageStart, languageCB
-from ClassyMusic.utils.inline.help import help_back_markup, private_help_panel
+from VampireMusic import app
+from VampireMusic.utils import help_pannel
+from VampireMusic.utils.database import get_lang
+from VampireMusic.utils.decorators.language import LanguageStart, languageCB
+from VampireMusic.utils.inline.help import help_back_markup, private_help_panel
 from config import BANNED_USERS, START_IMG_URL, HELP_CONTACT
 from strings import get_string, helpers
 

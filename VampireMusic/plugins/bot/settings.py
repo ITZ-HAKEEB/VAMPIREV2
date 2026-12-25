@@ -8,8 +8,8 @@ from pyrogram.types import (
     Message,
 )
 
-from ClassyMusic import app
-from ClassyMusic.utils.database import (
+from VampireMusic import app
+from VampireMusic.utils.database import (
     add_nonadmin_chat,
     get_authuser,
     get_authuser_names,
@@ -25,15 +25,15 @@ from ClassyMusic.utils.database import (
     skip_off,
     skip_on,
 )
-from ClassyMusic.utils.decorators.admins import ActualAdminCB
-from ClassyMusic.utils.decorators.language import language, languageCB
-from ClassyMusic.utils.inline.settings import (
+from VampireMusic.utils.decorators.admins import ActualAdminCB
+from VampireMusic.utils.decorators.language import language, languageCB
+from VampireMusic.utils.inline.settings import (
     auth_users_markup,
     playmode_users_markup,
     setting_markup,
     vote_mode_markup,
 )
-from ClassyMusic.utils.inline.start import private_caption, private_panel
+from VampireMusic.utils.inline.start import private_caption, private_panel
 from config import BANNED_USERS, OWNER_ID
 
 
