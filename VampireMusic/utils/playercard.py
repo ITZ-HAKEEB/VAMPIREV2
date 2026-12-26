@@ -310,7 +310,7 @@ def _icon_row(d, y, k):
     d.rounded_rectangle((P(x + 8, y)[0], P(x + 8, y)[1], P(x + 16, y + 14)[0], P(x + 16, y + 14)[1]), radius=int(3 * k), fill=W)
 
 
-def render_card(thumb, title, artist, duration):
+def render_card(thumb, title, played_by, duration):
     k = S
     Wk, Hk = W * k, H * k
     thumb = thumb.convert("RGB")
@@ -346,12 +346,18 @@ def render_card(thumb, title, artist, duration):
     d = ImageDraw.Draw(base)
     f_title = _font("font2.ttf", 37)
     f_artist = _font("pc_bold.ttf", 25)
+    f_label = _font("pc_semibold.ttf", 14)
+    f_brand = _font("pc_semibold.ttf", 15)
     f_time = _font("pc_bold.ttf", 19)
 
     title = _fit_text(d, _safe_text(title).upper(), f_title, 400)
-    artist = _fit_text(d, _safe_text(artist), f_artist, 395)
+    artist = _fit_text(d, _safe_text(played_by), f_artist, 395)
+    brand = "MADE BY VAMPIRE-BOTS"
+    brand_width = d.textlength(brand, font=f_brand)
+    d.text(((1020 * k) - brand_width, 158 * k), brand, font=f_brand, fill=(220, 225, 255, 245))
     d.text((640 * k, 228 * k), title, font=f_title, fill=(255, 255, 255, 255))
-    d.text((640 * k, 296 * k), artist, font=f_artist, fill=(215, 215, 215, 255))
+    d.text((640 * k, 286 * k), "PLAYED BY", font=f_label, fill=(126, 211, 33, 255))
+    d.text((640 * k, 310 * k), artist, font=f_artist, fill=(235, 235, 235, 255))
 
     # progress bar
     total = 0
