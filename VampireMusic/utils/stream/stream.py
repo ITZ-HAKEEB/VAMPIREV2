@@ -101,7 +101,7 @@ async def stream(
                     "video" if video else "audio",
                     forceplay=forceplay,
                 )
-                img = await get_thumb(vidid, title=title, duration=duration_min, thumbnail=thumbnail)
+                img = await get_thumb(vidid, title=title, duration=duration_min, thumbnail=thumbnail, played_by=user_name)
                 button = stream_markup(_, chat_id)
                 run = await app.send_photo(
                     original_chat_id,
@@ -113,6 +113,7 @@ async def stream(
                         user_name,
                     video=bool(video)),
                     reply_markup=InlineKeyboardMarkup(button),
+                    has_spoiler=True,
                 )
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
@@ -187,7 +188,7 @@ async def stream(
                 "video" if video else "audio",
                 forceplay=forceplay,
             )
-            img = await get_thumb(vidid, title=title, duration=duration_min, thumbnail=thumbnail)
+            img = await get_thumb(vidid, title=title, duration=duration_min, thumbnail=thumbnail, played_by=user_name)
             button = stream_markup(_, chat_id)
             run = await app.send_photo(
                 original_chat_id,
@@ -199,6 +200,7 @@ async def stream(
                     user_name,
                 video=bool(video)),
                 reply_markup=InlineKeyboardMarkup(button),
+                    has_spoiler=True,
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "stream"
@@ -355,7 +357,7 @@ async def stream(
                 "video" if video else "audio",
                 forceplay=forceplay,
             )
-            img = await get_thumb(vidid, title=title, duration=duration_min, thumbnail=thumbnail)
+            img = await get_thumb(vidid, title=title, duration=duration_min, thumbnail=thumbnail, played_by=user_name)
             button = stream_markup(_, chat_id)
             run = await app.send_photo(
                 original_chat_id,
@@ -367,6 +369,7 @@ async def stream(
                     user_name,
                 video=bool(video)),
                 reply_markup=InlineKeyboardMarkup(button),
+                    has_spoiler=True,
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
