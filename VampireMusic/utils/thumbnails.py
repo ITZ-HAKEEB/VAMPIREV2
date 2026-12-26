@@ -63,8 +63,8 @@ def changeImageSize(maxWidth, maxHeight, image):
     return image.resize((newWidth, newHeight))
 
 
-def render_thumb(youtube, videoid, title, duration, views, channel):
-    return _save_image(render_player_card(youtube, title, channel, duration), CACHE / f"{videoid}.png")
+def render_thumb(youtube, videoid, title, duration, views, channel, played_by="Unknown"):
+    return _save_image(render_player_card(youtube, title, played_by, duration), CACHE / f"{videoid}.png")
 
 
 def _valid_cache(path):
@@ -123,7 +123,7 @@ def _fallback_cover():
     return cover
 
 
-async def gen_thumb(videoid, title=None, duration=None, thumbnail=None):
+async def gen_thumb(videoid, title=None, duration=None, thumbnail=None, played_by="Unknown"):
     videoid = str(videoid)
     if not VIDEO_ID.fullmatch(videoid):
         return YOUTUBE_IMG_URL
@@ -158,19 +158,19 @@ async def gen_thumb(videoid, title=None, duration=None, thumbnail=None):
         fallback = _fallback_cover()
         try:
             return await asyncio.to_thread(
-                render_thumb, fallback, fallback_id, title, duration, str(views), str(channel)
+                render_thumb, fallback, fallback_id, title, duration, str(views), str(channel), played_by
             )
         except Exception:
             return await asyncio.to_thread(_save_image, fallback, CACHE / f"{fallback_id}.png")
 
     try:
         return await asyncio.to_thread(
-            render_thumb, cover, f"{videoid}_roohi", title, duration, str(views), str(channel)
+            render_thumb, cover, f"{videoid}_roohi", title, duration, str(views), str(channel), played_by
         )
     except Exception as exc:
         LOGGER.warning("Thumbnail card failed for %s: %s; sending original cover", videoid, exc)
         return await asyncio.to_thread(_save_image, cover, cache_path)
 
 
-async def get_thumb(videoid, title=None, duration=None, thumbnail=None):
-    return await gen_thumb(videoid, title=title, duration=duration, thumbnail=thumbnail)
+async def get_thumb(videoid, title=None, duration=None, thumbnail=None, played_by="Unknown"):
+    return await gen_thumb(videoid, title=title, duration=duration, thumbnail=thumbnail, played_by=played_by)
