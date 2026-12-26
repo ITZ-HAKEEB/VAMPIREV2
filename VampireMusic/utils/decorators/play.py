@@ -122,72 +122,93 @@ def PlayWrapper(command):
 
         if not await is_active_chat(chat_id):
             userbot = await get_assistant(chat_id)
+            join_status = None
             try:
-                # Check membership through the assistant's own session. The bot
-                # session may not have this user in its peer database, causing
-                # PEER_ID_INVALID when it tries to resolve userbot.id.
-                get = await userbot.get_chat_member(chat_id, "me")
-                if (
-                    get.status == ChatMemberStatus.BANNED
-                    or get.status == ChatMemberStatus.RESTRICTED
-                ):
+                member = await userbot.get_chat_member(chat_id, "me")
+                status = member.status
+                if status in (ChatMemberStatus.BANNED, ChatMemberStatus.RESTRICTED):
                     return await message.reply_text(
                         _["call_2"].format(
                             app.mention, userbot.id, userbot.name, userbot.username
                         )
                     )
+                # get_chat_member can return LEFT instead of raising
+                # UserNotParticipant. Treat LEFT as a signal to join.
+                if status == ChatMemberStatus.LEFT:
+                    join_status = "not_joined"
+            except UserNotParticipant:
+                join_status = "not_joined"
             except ChatAdminRequired:
                 return await message.reply_text(_["call_1"])
-            except UserNotParticipant:
-                if chat_id in links:
-                    invitelink = links[chat_id]
-                else:
-                    if message.chat.username:
-                        invitelink = message.chat.username
-                        try:
-                            await userbot.resolve_peer(invitelink)
-                        except:
-                            pass
+            except Exception:
+                # A fresh assistant session may not have this chat in its peer
+                # cache yet. Continue through the invite-link join path.
+                join_status = "not_joined"
+
+            if join_status == "not_joined":
+                progress = await message.reply_text(
+                    "⏳ <b>Assistant ko group invite link bhej di gayi hai.</b>\n"
+                    "Assistant join kar raha hai... aapka song abhi play hoga."
+                )
+                try:
+                    if chat_id in links:
+                        invitelink = links[chat_id]
                     else:
-                        try:
+                        target_chat = await app.get_chat(chat_id)
+                        if target_chat.username:
+                            invitelink = target_chat.username
+                        else:
+                            # The main bot must be admin with Invite Users
+                            # permission to export a private-group invite link.
                             invitelink = await app.export_chat_invite_link(chat_id)
-                        except ChatAdminRequired:
-                            return await message.reply_text(_["call_1"])
-                        except Exception as e:
-                            return await message.reply_text(
-                                _["call_3"].format(app.mention, type(e).__name__)
-                            )
 
-                if invitelink.startswith("https://t.me/+"):
-                    invitelink = invitelink.replace(
-                        "https://t.me/+", "https://t.me/joinchat/"
-                    )
-                myu = await message.reply_text(_["call_4"].format(app.mention))
-                try:
-                    await asyncio.sleep(1)
-                    await userbot.join_chat(invitelink)
-                except InviteRequestSent:
                     try:
+                        await userbot.join_chat(invitelink)
+                    except UserAlreadyParticipant:
+                        pass
+                    except InviteRequestSent:
+                        # Approve the assistant's pending request using the
+                        # bot account. This requires the bot to be admin and
+                        # allowed to invite/approve members.
                         await app.approve_chat_join_request(chat_id, userbot.id)
-                    except Exception as e:
-                        return await message.reply_text(
-                            _["call_3"].format(app.mention, type(e).__name__)
-                        )
-                    await asyncio.sleep(3)
-                    await myu.edit(_["call_5"].format(app.mention))
-                except UserAlreadyParticipant:
-                    pass
-                except Exception as e:
-                    return await message.reply_text(
-                        _["call_3"].format(app.mention, type(e).__name__)
+                        await asyncio.sleep(2)
+
+                    # Confirm the assistant really joined before continuing
+                    # into the playback command.
+                    member = await userbot.get_chat_member(chat_id, "me")
+                    if member.status in (
+                        ChatMemberStatus.LEFT,
+                        ChatMemberStatus.BANNED,
+                        ChatMemberStatus.RESTRICTED,
+                    ):
+                        raise RuntimeError("Assistant is not an active group member")
+
+                    links[chat_id] = invitelink
+                    await progress.edit_text(
+                        "✅ <b>Assistant successfully joined the group!</b>"
                     )
+                    await asyncio.sleep(1)
+                    await progress.delete()
+                except Exception as e:
+                    try:
+                        await progress.edit_text(
+                            "❌ <b>Assistant group mein join nahi kar pa raha hai.</b>\n"
+                            "Please manually add the Assistant to your group, "
+                            "then send /play again.\n"
+                            f"<code>{type(e).__name__}</code>"
+                        )
+                    except Exception:
+                        await message.reply_text(
+                            "❌ <b>Assistant group mein join nahi kar pa raha hai.</b>\n"
+                            "Please manually add the Assistant to your group, "
+                            "then send /play again."
+                        )
+                    return
 
-                links[chat_id] = invitelink
-
-                try:
-                    await userbot.resolve_peer(chat_id)
-                except:
-                    pass
+            try:
+                await userbot.resolve_peer(chat_id)
+            except Exception:
+                pass
 
         return await command(
             client,
