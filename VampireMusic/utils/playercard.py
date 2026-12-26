@@ -9,6 +9,7 @@ Used by both thumbnail modules (main bot + clone bots). Everything is drawn at
 import asyncio
 import math
 import os
+import unicodedata
 from io import BytesIO
 
 import aiohttp
@@ -220,15 +221,17 @@ def render_card_old(thumb, title, artist, duration):
 # green progress bar and a row of coloured player icons.
 
 def _safe_text(text):
-    """Poppins has no Devanagari / emoji etc. -> transliterate so no boxes show."""
+    """Normalize decorative Unicode names into readable text for the player-card font."""
     text = str(text or "").strip()
-    if any(ord(c) > 0x024F for c in text):
+    if any(ord(char) > 0x024F for char in text):
         try:
             from unidecode import unidecode
-            text = unidecode(text).strip()
+            normalized = unidecode(text).strip()
         except Exception:
-            text = "".join(c for c in text if ord(c) <= 0x024F).strip()
-    return " ".join(text.split()) or "Unknown"
+            normalized = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii").strip()
+        if normalized:
+            text = normalized
+    return " ".join(text.split()) or "Telegram User"
 
 
 def _gradient_ring(size, box, radius, width, stops):
