@@ -167,7 +167,7 @@ async def gen_thumb(videoid, title=None, duration=None, thumbnail=None, played_b
 
     try:
         return await asyncio.to_thread(
-            render_thumb, cover, f"{videoid}_roohi", title, duration, str(views), str(channel), played_by
+            render_thumb, cover, f"{videoid}_{requester_key}_roohi_v2", title, duration, str(views), str(channel), played_by
         )
     except Exception as exc:
         LOGGER.warning("Thumbnail card failed for %s: %s; sending original cover", videoid, exc)
