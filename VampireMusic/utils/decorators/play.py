@@ -147,8 +147,8 @@ def PlayWrapper(command):
 
             if join_status == "not_joined":
                 progress = await message.reply_text(
-                    "⏳ <b>Assistant ko group invite link bhej di gayi hai.</b>\n"
-                    "Assistant join kar raha hai... aapka song abhi play hoga."
+                    "⏳ <b>ᴀssɪsᴛᴀɴᴛ ɪɴᴠɪᴛᴇ ʟɪɴᴋ sᴇɴᴛ ᴛᴏ ᴛʜᴇ ɢʀᴏᴜᴘ.</b>\n"
+                    "ᴀssɪsᴛᴀɴᴛ ɪs ᴊᴏɪɴɪɴɢ... ʏᴏᴜʀ sᴏɴɢ ᴡɪʟʟ ᴘʟᴀʏ sʜᴏʀᴛʟʏ."
                 )
                 try:
                     if chat_id in links:
@@ -185,21 +185,21 @@ def PlayWrapper(command):
 
                     links[chat_id] = invitelink
                     await progress.edit_text(
-                        "✅ <b>Assistant successfully joined the group!</b>"
+                        "✅ <b>ᴀssɪsᴛᴀɴᴛ sᴜᴄᴄᴇssғᴜʟʟʏ ᴊᴏɪɴᴇᴅ ᴛʜᴇ ɢʀᴏᴜᴘ!</b>"
                     )
                     await asyncio.sleep(1)
                     await progress.delete()
                 except Exception as e:
                     try:
                         await progress.edit_text(
-                            "❌ <b>Assistant group mein join nahi kar pa raha hai.</b>\n"
+                            "❌ <b>ᴀssɪsᴛᴀɴᴛ ᴄᴏᴜʟᴅ ɴᴏᴛ ᴊᴏɪɴ ᴛʜᴇ ɢʀᴏᴜᴘ.</b>\n"
                             "Please manually add the Assistant to your group, "
                             "then send /play again.\n"
                             f"<code>{type(e).__name__}</code>"
                         )
                     except Exception:
                         await message.reply_text(
-                            "❌ <b>Assistant group mein join nahi kar pa raha hai.</b>\n"
+                            "❌ <b>ᴀssɪsᴛᴀɴᴛ ᴄᴏᴜʟᴅ ɴᴏᴛ ᴊᴏɪɴ ᴛʜᴇ ɢʀᴏᴜᴘ.</b>\n"
                             "Please manually add the Assistant to your group, "
                             "then send /play again."
                         )
