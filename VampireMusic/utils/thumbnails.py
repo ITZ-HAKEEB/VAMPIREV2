@@ -8,6 +8,7 @@
 # All rights reserved.
 
 import asyncio
+import hashlib
 import logging
 import os
 import re
@@ -127,7 +128,8 @@ async def gen_thumb(videoid, title=None, duration=None, thumbnail=None, played_b
     videoid = str(videoid)
     if not VIDEO_ID.fullmatch(videoid):
         return YOUTUBE_IMG_URL
-    cache_path = CACHE / f"{videoid}_roohi.png"
+    requester_key = hashlib.sha256(str(played_by or "Unknown").encode("utf-8", errors="ignore")).hexdigest()[:10]
+    cache_path = CACHE / f"{videoid}_{requester_key}_roohi_v2.png"
     if cache_path.is_file() and await asyncio.to_thread(_valid_cache, cache_path):
         return str(cache_path)
 
@@ -154,7 +156,7 @@ async def gen_thumb(videoid, title=None, duration=None, thumbnail=None, played_b
         # Never depend on an external placeholder image when the CDN is down.
         # Avoid caching this under the real video ID so the next request retries.
         LOGGER.warning("YouTube cover unavailable for %s; using local placeholder", videoid)
-        fallback_id = f"{videoid}_fallback"
+        fallback_id = f"{videoid}_{requester_key}_fallback_v2"
         fallback = _fallback_cover()
         try:
             return await asyncio.to_thread(
