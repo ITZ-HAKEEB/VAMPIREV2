@@ -64,7 +64,7 @@ async def play_commnd(
         user_name = requester = "Anonymous Admin"
     else:
         user_id = message.from_user.id
-        user_name = message.from_user.first_name
+        user_name = " ".join(filter(None, [message.from_user.first_name, message.from_user.last_name])).strip() or (f"@{message.from_user.username}" if message.from_user.username else "Telegram User")
         requester = message.from_user.mention
     audio_telegram = (
         (message.reply_to_message.audio or message.reply_to_message.voice)
@@ -441,7 +441,7 @@ async def play_music(client, CallbackQuery, _):
         chat_id, channel = await get_channeplayCB(_, cplay, CallbackQuery)
     except:
         return
-    user_name = "Anonymous Admin" if user_id == "0" else CallbackQuery.from_user.first_name
+    user_name = "Anonymous Admin" if user_id == "0" else (" ".join(filter(None, [CallbackQuery.from_user.first_name, CallbackQuery.from_user.last_name])).strip() or (f"@{CallbackQuery.from_user.username}" if CallbackQuery.from_user.username else "Telegram User"))
     try:
         await CallbackQuery.message.delete()
         await CallbackQuery.answer()
@@ -528,7 +528,7 @@ async def play_playlists_command(client, CallbackQuery, _):
         chat_id, channel = await get_channeplayCB(_, cplay, CallbackQuery)
     except:
         return
-    user_name = "Anonymous Admin" if user_id == "0" else CallbackQuery.from_user.first_name
+    user_name = "Anonymous Admin" if user_id == "0" else (" ".join(filter(None, [CallbackQuery.from_user.first_name, CallbackQuery.from_user.last_name])).strip() or (f"@{CallbackQuery.from_user.username}" if CallbackQuery.from_user.username else "Telegram User"))
     await CallbackQuery.message.delete()
     try:
         await CallbackQuery.answer()
