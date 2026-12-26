@@ -354,7 +354,7 @@ class Call:
         )
         markup = InlineKeyboardMarkup(stream_markup(language, chat_id))
         try:
-            run = await app.send_photo(original, photo=photo, caption=caption, reply_markup=markup)
+            run = await app.send_photo(original, photo=photo, caption=caption, reply_markup=markup, has_spoiler=True)
         except Exception:
             try:
                 run = await app.send_message(original, caption, reply_markup=markup, disable_web_page_preview=True)
