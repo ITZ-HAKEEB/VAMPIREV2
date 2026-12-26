@@ -342,7 +342,7 @@ class Call:
         elif not item["file"].startswith("index_"):
             link = f"https://t.me/{app.username}?start=info_{vidid}"
             try:
-                photo = await asyncio.wait_for(get_thumb(vidid, title=title, duration=item.get("dur"), thumbnail=item.get("thumbnail")), timeout=18)
+                photo = await asyncio.wait_for(get_thumb(vidid, title=title, duration=item.get("dur"), thumbnail=item.get("thumbnail"), played_by=user), timeout=18)
             except Exception:
                 pass
         if not db.get(chat_id) or db[chat_id][0] is not item:
